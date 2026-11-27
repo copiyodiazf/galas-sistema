@@ -456,6 +456,40 @@ h1 .quieras{display:block;font-weight:900;font-size:clamp(18px,5.6vw,34px);lette
 .visor-botones .cerrar{margin:0;}
 @media (prefers-reduced-motion:reduce){ .filas-g{transform:none;} .fila-g{animation:none;} .pasarela3d{overflow-x:auto;} }
 
+/* ═════ 6b) EL ARENA POR DENTRO (EPA, 27/11/2026): el croquis de la escuela entra inclinado en 3D y encima, en un canvas,
+   corren las luces, el público, las patinadoras y la gente que entra y sale. Las referencias resaltan cada lugar ═════ */
+.croquis{position:relative;z-index:2;isolation:isolate;overflow:clip;padding:90px 0 80px;
+  background:radial-gradient(ellipse 80% 40% at 50% 0%,rgba(255,79,163,.2),transparent 70%),linear-gradient(180deg,#050e45,#0d1d86 55%,#050e45);}
+.plano{margin:34px 0 0;perspective:1500px;}
+.plano-giro{position:relative;aspect-ratio:1155/856;border-radius:22px;overflow:hidden;background:#0a1872;transform-origin:50% 100%;
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.25),0 44px 80px -30px rgba(0,0,0,.9),0 0 70px -14px rgba(255,79,163,.45);
+  opacity:0;transform:rotateX(28deg) translateY(40px) scale(.9);transition:opacity 1s var(--curva),transform 1.5s var(--curva);}
+.plano.visto .plano-giro{opacity:1;transform:none;}
+.plano.listo .plano-giro{transition:transform .6s var(--curva);}
+.plano-giro img,.plano-giro canvas{position:absolute;inset:0;width:100%;height:100%;}
+.plano-giro canvas{pointer-events:none;}
+.referencias{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:22px 0 0;padding:0;}
+.referencias button{width:100%;height:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:11px 14px;border-radius:16px;cursor:pointer;font:inherit;color:#fff;
+  background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border:1.5px solid rgba(255,255,255,.18);
+  transition:transform .3s var(--curva),border-color .3s,background .3s;}
+.referencias svg{flex:none;width:36px;height:36px;padding:7px;border-radius:12px;background:rgba(255,79,163,.18);color:var(--rosa-claro);transition:background .3s,color .3s;}
+.referencias b{display:block;font-weight:800;font-size:14.5px;line-height:1.2;}
+.referencias small{display:block;font-size:12.5px;line-height:1.3;color:var(--rosa-claro);margin-top:2px;}
+.referencias button[aria-pressed="true"]{border-color:var(--rosa);background:linear-gradient(145deg,rgba(255,79,163,.34),rgba(255,79,163,.08));transform:translateY(-2px);}
+.referencias button[aria-pressed="true"] svg{background:var(--rosa);color:#fff;}
+@media (hover:hover){ .referencias button:hover{border-color:rgba(255,209,231,.6);transform:translateY(-2px);} }
+@media (max-width:600px){
+  .plano{margin-inline:-10px;}
+  .plano-giro{border-radius:14px;}
+  .referencias{grid-template-columns:1fr 1fr;gap:8px;}
+  .referencias button{padding:9px 10px;gap:9px;border-radius:14px;}
+  .referencias svg{width:30px;height:30px;padding:5px;border-radius:10px;}
+  .referencias b{font-size:13px;}
+  .referencias small{font-size:11.5px;}
+}
+body.quieto .plano-giro{opacity:1;transform:none;}
+@media (prefers-reduced-motion:reduce){ .plano-giro{opacity:1;transform:none;transition:none;} }
+
 /* ═════ 7) CÓMO LLEGAR Y PREGUNTAS ═════ */
 .info{position:relative;z-index:2;padding:80px 0;background:radial-gradient(ellipse 70% 40% at 10% 0%,rgba(255,79,163,.16),transparent 70%),
   radial-gradient(ellipse 70% 40% at 90% 60%,rgba(26,60,240,.3),transparent 70%),var(--noche);}
@@ -764,6 +798,34 @@ body.quieto .tramo .hora,body.quieto .tramo .tarjeta-crono,body.quieto .tramo .n
     </div>
     <div class="pasarela3d" id="pasarela" role="group" aria-label="Fotos de las patinadoras de EPA">
       <div class="filas-g"><div class="fila-g"><button type="button" data-g="01" aria-label="Ver la foto 1 grande"><img src="assets/galeria/g01-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="02" aria-label="Ver la foto 2 grande"><img src="assets/galeria/g02-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="03" aria-label="Ver la foto 3 grande"><img src="assets/galeria/g03-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="04" aria-label="Ver la foto 4 grande"><img src="assets/galeria/g04-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="05" aria-label="Ver la foto 5 grande"><img src="assets/galeria/g05-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="06" aria-label="Ver la foto 6 grande"><img src="assets/galeria/g06-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="07" aria-label="Ver la foto 7 grande"><img src="assets/galeria/g07-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="08" aria-label="Ver la foto 8 grande"><img src="assets/galeria/g08-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="09" aria-label="Ver la foto 9 grande"><img src="assets/galeria/g09-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="01" tabindex="-1" aria-hidden="true"><img src="assets/galeria/g01-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="02" tabindex="-1" aria-hidden="true"><img src="assets/galeria/g02-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="03" tabindex="-1" aria-hidden="true"><img src="assets/galeria/g03-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="04" tabindex="-1" aria-hidden="true"><img src="assets/galeria/g04-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="05" tabindex="-1" aria-hidden="true"><img src="assets/galeria/g05-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="06" tabindex="-1" aria-hidden="true"><img src="assets/galeria/g06-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="07" tabindex="-1" aria-hidden="true"><img src="assets/galeria/g07-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="08" tabindex="-1" aria-hidden="true"><img src="assets/galeria/g08-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="09" tabindex="-1" aria-hidden="true"><img src="assets/galeria/g09-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button></div><div class="fila-g inversa"><button type="button" data-g="10" aria-label="Ver la foto 10 grande"><img src="assets/galeria/g10-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="11" aria-label="Ver la foto 11 grande"><img src="assets/galeria/g11-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="12" aria-label="Ver la foto 12 grande"><img src="assets/galeria/g12-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="13" aria-label="Ver la foto 13 grande"><img src="assets/galeria/g13-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="14" aria-label="Ver la foto 14 grande"><img src="assets/galeria/g14-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="15" aria-label="Ver la foto 15 grande"><img src="assets/galeria/g15-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="16" aria-label="Ver la foto 16 grande"><img src="assets/galeria/g16-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="17" aria-label="Ver la foto 17 grande"><img src="assets/galeria/g17-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="10" tabindex="-1" aria-hidden="true"><img src="assets/galeria/g10-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="11" tabindex="-1" aria-hidden="true"><img src="assets/galeria/g11-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="12" tabindex="-1" aria-hidden="true"><img src="assets/galeria/g12-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="13" tabindex="-1" aria-hidden="true"><img src="assets/galeria/g13-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="14" tabindex="-1" aria-hidden="true"><img src="assets/galeria/g14-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="15" tabindex="-1" aria-hidden="true"><img src="assets/galeria/g15-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="16" tabindex="-1" aria-hidden="true"><img src="assets/galeria/g16-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button><button type="button" data-g="17" tabindex="-1" aria-hidden="true"><img src="assets/galeria/g17-600.webp?v=2" alt="" loading="lazy" width="600" height="800"></button></div></div>
+    </div>
+  </section>
+
+  <!-- 6b) EL ARENA POR DENTRO (EPA, 27/11/2026): el croquis que mandó la escuela (herramientas/croquis-epa.py) con luces,
+       público, patinadoras y gente que entra y sale dibujados encima; las referencias resaltan cada lugar en el plano -->
+  <section class="croquis" id="croquis" aria-labelledby="t-croquis">
+    <div class="crono-fondo" aria-hidden="true"><span class="crono-luz l1"></span><span class="crono-luz l2"></span></div>
+    <div class="envase">
+      <p class="ante entra">Croquis del lugar</p>
+      <h2 class="entra" id="t-croquis">El Arena <em>por dentro</em></h2>
+      <p class="bajada entra">Por dónde se entra, dónde quedan las tribunas y por dónde se sale a los foodtrucks. Tocá una referencia para encontrarla en el plano.</p>
+      <figure class="plano" id="plano">
+        <div class="plano-giro">
+          <img src="assets/croquis/plano-1155.webp" srcset="assets/croquis/plano-800.webp 800w, assets/croquis/plano-1155.webp 1155w" sizes="(min-width:1100px) 1064px, 100vw"
+            width="1155" height="856" loading="lazy" alt="Croquis del Estadio Arena: arriba, el ingreso y el hall de entrada, con el sector de fotos EPA y la activación de patinadores; en el centro, la pista del show con el túnel LED al fondo; a los dos costados, las tribunas de público general; desde la tribuna derecha, la salida a los foodtrucks.">
+          <canvas id="plano-vivo" aria-hidden="true"></canvas>
+        </div>
+      </figure>
+      <ul class="referencias" id="referencias" aria-label="Referencias del croquis">
+        <li><button type="button" data-zona="ingreso" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v10M8 9l4 4 4-4M5 21v-5h14v5"/></svg><span><b>Ingreso al estadio</b><small>Público y patinadores</small></span></button></li>
+        <li><button type="button" data-zona="fotos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span><b>Sector de fotos EPA</b><small>En el hall de entrada</small></span></button></li>
+        <li><button type="button" data-zona="activacion" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h5v7l7 2a2 2 0 0 1 2 2v2H6z"/><circle cx="8.5" cy="19.5" r="1.8"/><circle cx="16.5" cy="19.5" r="1.8"/></svg><span><b>Activación de patinadores</b><small>En el hall de entrada</small></span></button></li>
+        <li><button type="button" data-zona="tunel" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20v-7a9 9 0 0 1 18 0v7M7.5 20v-7a4.5 4.5 0 0 1 9 0v7"/></svg><span><b>Túnel LED</b><small>Entrada a la pista y escenografía</small></span></button></li>
+        <li><button type="button" data-zona="pista" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M12 6v12"/><circle cx="12" cy="12" r="2.5"/></svg><span><b>Pista del show</b><small>Donde se vive la magia</small></span></button></li>
+        <li><button type="button" data-zona="tribunas" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M4 20v-4h5v-4h5V8h6v12"/></svg><span><b>Tribunas</b><small>Público general, a los dos lados</small></span></button></li>
+        <li><button type="button" data-zona="salida" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M11 12h10M17 8l4 4-4 4"/></svg><span><b>Salida a los foodtrucks</b><small>Solo desde la tribuna derecha</small></span></button></li>
+        <li><button type="button" data-zona="foodtrucks" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v10H2zM14 9h4l4 4v3h-8"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg><span><b>Foodtrucks</b><small>Sector de gastronomía</small></span></button></li>
+      </ul>
     </div>
   </section>
 
@@ -1148,11 +1210,313 @@ $$('[data-g]').forEach(b => b.addEventListener('click', () => { verFoto(+b.datas
 $('#visor-ant').addEventListener('click', () => verFoto(fotoActual - 1));
 $('#visor-sig').addEventListener('click', () => verFoto(fotoActual + 1));
 
+// ───── El Arena por dentro: el croquis de la escuela pintado en un canvas, y encima las luces que barren la pista, el
+// túnel LED, el público (con la ola, linternas de celular y palitos de luz), patinadoras que giran, gente que entra por
+// el hall, se saca fotos y sale a los foodtrucks. Las medidas son las del croquis ORIGINAL (1536x1024): la imagen de la
+// página es su recorte x 0→1155, y 168→1024, por eso todo se dibuja corrido 168 hacia arriba.
+// Corre solo mientras se ve y sin la pausa; en el celular, a 30 cuadros, con menos gente y las figuras más grandes. ─────
+const PLANO = {
+  y0: 168, ancho: 1155, alto: 856,
+  // Tribunas: [arriba-afuera, arriba-adentro, abajo-adentro, abajo-afuera]; las filas de asientos van de arriba abajo
+  tribunas: [[[127, 350], [308, 450], [247, 847], [27, 800]], [[953, 347], [783, 450], [853, 843], [1083, 800]]],
+  carteles: [[104, 494, 298, 632], [804, 499, 992, 634], [844, 672, 982, 730], [964, 636, 1122, 742]],   // sin gente encima
+  tunel: { x: 548, y: 492, radios: [114, 100, 88, 77] },
+  reflectores: [[395, 390], [695, 390], [322, 822], [777, 822]],
+  // Lamparitas del croquis (hall, guirnaldas, faroles y la fachada): titilan
+  focos: [[297, 251], [219, 257], [423, 265], [664, 264], [791, 251], [864, 256], [721, 250], [942, 312], [953, 313], [986, 306], [1021, 336], [1037, 343],
+    [1054, 351], [1068, 354], [1091, 355], [1109, 355], [133, 312], [211, 325], [91, 362], [111, 386], [49, 431], [68, 431], [103, 447], [34, 536], [78, 541],
+    [63, 616], [43, 699], [37, 718], [1040, 443], [993, 458], [1010, 531], [1086, 572], [1140, 661], [1121, 678], [75, 994], [180, 994], [318, 993], [473, 992],
+    [626, 992], [641, 993], [768, 994], [894, 994], [1008, 999], [146, 974], [269, 972], [564, 971], [830, 973], [940, 973]],
+  zonas: {
+    ingreso: [[[410, 174], [718, 174], [718, 314], [410, 314]]],
+    fotos: [[[230, 260], [410, 260], [410, 338], [230, 338]]],
+    activacion: [[[678, 260], [874, 260], [874, 338], [678, 338]]],
+    tunel: [[[424, 366], [674, 366], [674, 508], [424, 508]]],
+    pista: [[[337, 503], [760, 503], [807, 848], [293, 848]]],
+    salida: [[[846, 640], [1122, 640], [1122, 742], [846, 742]]],
+    foodtrucks: [[[1000, 352], [1153, 352], [1153, 614], [1000, 614]]],
+  },
+};
+PLANO.zonas.tribunas = PLANO.tribunas;
+const lienzo = $('#plano-vivo'), pincel = lienzo.getContext('2d'), basePlano = $('#plano img');
+const POCOS = matchMedia('(pointer: coarse)').matches;
+const TAU = Math.PI * 2;
+const mezclar = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+const hash = (n, k = 0) => { const s = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453; return s - Math.floor(s); };
+let semilla = 11;
+const azar = () => (semilla = semilla * 16807 % 2147483647) / 2147483647;
+// Brillos ya dibujados (se estampan con drawImage: mucho más liviano que un degradé por punto)
+function brillo([r, g, b]) {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d'), d = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  d.addColorStop(0, `rgba(${r},${g},${b},1)`); d.addColorStop(.22, `rgba(${r},${g},${b},.6)`); d.addColorStop(.55, `rgba(${r},${g},${b},.14)`); d.addColorStop(1, `rgba(${r},${g},${b},0)`);
+  x.fillStyle = d; x.fillRect(0, 0, 64, 64); return c;
+}
+const BRILLO = { blanco: brillo([255, 255, 255]), calido: brillo([255, 214, 140]), rosa: brillo([255, 79, 163]), azul: brillo([111, 139, 255]), oro: brillo([244, 193, 77]) };
+const estampar = (b, x, y, s) => pincel.drawImage(b, x - s / 2, y - s / 2, s, s);
+
+// El público: filas a lo largo de cada tribuna, con huecos y sin tapar los carteles
+const CAMISAS = ['#ff4fa3', '#ffffff', '#1a3cf0', '#8b6cf0', '#f4c14d', '#ffd1e7', '#20b8a6', '#e3e6f5', '#ff7a59', '#3b5bff'];
+const PIELES = ['#f3c9a6', '#d9a47c', '#a8714f'], PELOS = ['#2b1a12', '#5a3a22', '#c99a5b', '#16161c'];
+const publico = [];
+PLANO.tribunas.forEach((q, lado) => {
+  const FILAS = 11;
+  for (let f = 0; f < FILAS; f++) {
+    const u = .06 + f * (.88 / (FILAS - 1)), arriba = mezclar(q[0], q[1], u), abajo = mezclar(q[3], q[2], u);
+    const paso = (POCOS ? 15 : 12) / Math.hypot(abajo[0] - arriba[0], abajo[1] - arriba[1]);
+    for (let v = paso * (.5 + azar() * .5); v < 1 - paso / 3; v += paso) {
+      if (azar() > .84) continue;
+      const [x0, y0] = mezclar(arriba, abajo, v), x = x0 + (azar() - .5) * 2.5, y = y0 + (azar() - .5) * 2;
+      if (PLANO.carteles.some(([a, b, c, d]) => x > a && x < c && y > b && y < d)) continue;
+      publico.push({ x, y, v, lado, camisa: azar() * CAMISAS.length | 0, piel: azar() * 3 | 0, pelo: azar() * 4 | 0, fase: azar() * TAU,
+        luz: azar() < .05, palito: azar() < .045 ? (azar() < .5 ? 'rosa' : 'azul') : null, yy: y, alza: 0 });
+    }
+  }
+});
+publico.sort((a, b) => a.y - b.y);
+
+let escalaPlano = 1, tamFig = 1, tamGente = 1;
+function medirPlano() {
+  const w = lienzo.clientWidth, h = lienzo.clientHeight; if (!w) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  lienzo.width = Math.round(w * dpr); lienzo.height = Math.round(h * dpr);
+  escalaPlano = lienzo.width / PLANO.ancho;
+  // En el celular el plano queda chico: las figuras crecen para que se vean
+  tamFig = Math.min(1.4, Math.max(1, 640 / w)); tamGente = Math.min(1.35, Math.max(1, 620 / w));
+  figuritas.clear();
+}
+
+// Cada persona del público es una figurita ya dibujada (camisa, piel, pelo y brazos arriba o no) que se estampa:
+// cientos de estampas por cuadro son mucho más livianas que dibujar cada cabeza. Se rehacen si cambia el tamaño.
+const figuritas = new Map();
+function figurita(p) {
+  const brazos = p.alza > .35 ? 1 : 0, clave = ((p.camisa * 3 + p.piel) * 4 + p.pelo) * 2 + brazos;
+  let c = figuritas.get(clave);
+  if (!c) {
+    const k = escalaPlano * tamGente; c = document.createElement('canvas'); c.width = Math.ceil(14 * k); c.height = Math.ceil(18 * k);
+    const x = c.getContext('2d'); x.scale(k, k); x.translate(7, 13);   // los hombros en (7, 13)
+    x.fillStyle = CAMISAS[p.camisa]; x.beginPath(); x.ellipse(0, 0, 4.4, 3, 0, 0, TAU); x.fill();
+    if (brazos) { x.strokeStyle = PIELES[p.piel]; x.lineWidth = 1.4; x.lineCap = 'round'; x.beginPath(); x.moveTo(-3, -1); x.lineTo(-4.8, -8.5); x.moveTo(3, -1); x.lineTo(4.8, -8.5); x.stroke(); }
+    x.fillStyle = PIELES[p.piel]; x.beginPath(); x.arc(0, -4.6, 2.7, 0, TAU); x.fill();
+    x.fillStyle = PELOS[p.pelo]; x.beginPath(); x.arc(0, -4.9, 2.9, Math.PI, 0); x.fill();
+    figuritas.set(clave, c);
+  }
+  return c;
+}
+function dibujarPublico(t) {
+  // La ola: cada 12 s baja por la tribuna izquierda y sube por la derecha
+  const c = (t % 12) / 2.4;
+  for (const p of publico) {
+    const frente = p.lado === 0 ? c : 2 - c, d = (p.v - frente) / .07;
+    p.alza = c < 2.3 ? Math.exp(-d * d) : 0;
+    p.yy = p.y + Math.sin(t * 2.3 + p.fase) * .45 - p.alza * 5;
+  }
+  const g = tamGente, X = pincel;
+  for (const p of publico) X.drawImage(figurita(p), p.x - 7 * g, p.yy - 13 * g, 14 * g, 18 * g);
+  // Palitos de luz que se mueven y linternas de celular que se prenden y se apagan
+  X.lineWidth = 1.8 * g;
+  for (const color of ['rosa', 'azul']) {
+    X.strokeStyle = color === 'rosa' ? '#ff8cc6' : '#9fb2ff'; X.beginPath();
+    for (const p of publico) if (p.palito === color) {
+      const a = Math.sin(t * 3 + p.fase) * .7, x = p.x + 3.5 * g, y = p.yy - 3 * g;
+      p.px = x + Math.sin(a) * 8 * g; p.py = y - Math.cos(a) * 8 * g; X.moveTo(x, y); X.lineTo(p.px, p.py);
+    }
+    X.stroke();
+  }
+  X.globalCompositeOperation = 'lighter';
+  for (const p of publico) {
+    if (p.palito) { X.globalAlpha = .8; estampar(BRILLO[p.palito], p.px, p.py, 14 * g); }
+    if (p.luz) { const a = Math.max(0, Math.sin(t * .8 + p.fase * 3)) ** 3; if (a > .02) { X.globalAlpha = a; estampar(BRILLO.blanco, p.x + 3 * g, p.yy - 9 * g, 18 * g); } }
+  }
+  X.globalAlpha = 1; X.globalCompositeOperation = 'source-over';
+}
+
+// Una persona parada (los que entran y salen): camina moviendo las piernas
+function parado(x, y, n, paso, alfa) {
+  const X = pincel, s = Math.min(tamFig, 1.2) * 1.15;
+  X.globalAlpha = alfa; X.lineCap = 'round';
+  X.strokeStyle = '#2a2f55'; X.lineWidth = 1.6 * s; X.beginPath();
+  X.moveTo(x - 1.2 * s, y - 5 * s); X.lineTo(x - 1.2 * s + Math.sin(paso) * 1.6 * s, y);
+  X.moveTo(x + 1.2 * s, y - 5 * s); X.lineTo(x + 1.2 * s - Math.sin(paso) * 1.6 * s, y); X.stroke();
+  X.fillStyle = CAMISAS[n % CAMISAS.length]; X.beginPath(); X.ellipse(x, y - 8 * s, 3 * s, 3.9 * s, 0, 0, TAU); X.fill();
+  X.fillStyle = PIELES[n % 3]; X.beginPath(); X.arc(x, y - 13.4 * s, 2.4 * s, 0, TAU); X.fill();
+  X.fillStyle = PELOS[n % 4]; X.beginPath(); X.arc(x, y - 13.8 * s, 2.6 * s, Math.PI, 0); X.fill();
+  X.globalAlpha = 1;
+}
+function dibujarGente(t) {
+  // Entran por la puerta, doblan y bajan por los pasillos entre los carteles y "Hall de entrada", y siguen hacia las
+  // tribunas: uno cada 0,85 s, cada uno tarda 4,6 s (así no pasan por encima de los carteles)
+  for (let n = Math.floor((t - 4.6) / .85) + 1; n <= Math.floor(t / .85); n++) {
+    const f = (t - n * .85) / 4.6; if (f < 0 || f > 1) continue;
+    const lado = hash(n) < .5 ? -1 : 1, j = (hash(n, 1) - .5) * 30, c = 548 + lado * 125;
+    const [x, y] = f < .25 ? mezclar([548 + j * .4, 300], [c, 309], f / .25) : f < .55 ? mezclar([c, 309], [c, 347], (f - .25) / .3) : mezclar([c, 347], [548 + lado * (235 + j), 351], (f - .55) / .45);
+    parado(x, y, n, t * 9 + n, Math.min(1, f * 7, (1 - f) * 7));
+  }
+  // Sector de fotos: dos posando abajo del cartel y el flash cada 3,7 s
+  parado(252, 353, 3, 0, 1); parado(266, 353, 6, 0, 1);
+  // Salen desde la tribuna derecha por la flecha y aparecen del otro lado camino a los foodtrucks
+  for (let n = Math.floor((t - 5) / 1.7) + 1; n <= Math.floor(t / 1.7); n++) {
+    const f = (t - n * 1.7) / 5; if (f < 0 || f > 1) continue;
+    if (f < .45) { const g = f / .45; const [x, y] = mezclar([866, 704], [960, 704], g); parado(x, y, n + 3, t * 9 + n, Math.min(1, g * 6, (1 - g) * 6)); }
+    else if (f > .55) { const g = (f - .55) / .45; const [x, y] = mezclar([1081, 642], [1060, 566], g); parado(x, y, n + 3, t * 9 + n, Math.min(1, g * 6, (1 - g) * 5)); }
+  }
+  // Vapor del foodtruck
+  pincel.fillStyle = '#ffffff';
+  for (let k = 0; k < 3; k++) {
+    const f = (t * .45 + k / 3) % 1; pincel.globalAlpha = (1 - f) * .4;
+    pincel.beginPath(); pincel.arc(1046 + Math.sin(f * 6 + k) * 4, 372 - f * 42, 3 + f * 8, 0, TAU); pincel.fill();
+  }
+  pincel.globalAlpha = 1;
+}
+
+// Patinadora: de costado, con tutú; alterna entre deslizarse y el arabesque (una pierna atrás)
+function patinadora(x, y, s, dir, color, t, fase) {
+  const X = pincel, arab = (Math.sin(t * 1.3 + fase) + 1) / 2, piel = '#ffe1d0';
+  X.save(); X.translate(x, y); X.scale(s * dir, s); X.lineCap = 'round';
+  X.fillStyle = 'rgba(60,0,50,.22)'; X.beginPath(); X.ellipse(0, 0, 8, 2.2, 0, 0, TAU); X.fill();
+  const px = -1 - arab * 8, py = -2.5 - arab * 7;
+  X.strokeStyle = piel; X.lineWidth = 1.9; X.beginPath(); X.moveTo(.5, -10); X.lineTo(1.5, -1.6); X.moveTo(-.5, -10); X.lineTo(px, py); X.stroke();
+  X.fillStyle = '#ffffff'; X.beginPath(); X.ellipse(1.8, -.7, 3.3, 1.3, 0, 0, TAU); X.fill();
+  X.beginPath(); X.ellipse(px - .8, py + .5, 2.8, 1.1, -arab * .6, 0, TAU); X.fill();
+  X.fillStyle = color; X.beginPath(); X.ellipse(0, -10.6, 6.2, 2.5, -.15, 0, TAU); X.fill();
+  X.translate(0, -10.6); X.rotate(arab * .35);
+  X.fillRect(-2.1, -7.6, 4.2, 7.6);
+  X.strokeStyle = piel; X.lineWidth = 1.4; X.beginPath();
+  X.moveTo(0, -6.6); X.lineTo(6.2, -9.5 + Math.sin(t * 2 + fase)); X.moveTo(0, -6.6); X.lineTo(-5.6, -4 - arab * 4); X.stroke();
+  X.fillStyle = piel; X.beginPath(); X.arc(.3, -10.2, 2.5, 0, TAU); X.fill();
+  X.fillStyle = '#4a2a18'; X.beginPath(); X.arc(.3, -10.6, 2.6, Math.PI * 1.05, Math.PI * 1.95); X.fill();
+  X.beginPath(); X.arc(-1.6, -12.4, 1.5, 0, TAU); X.fill();
+  X.restore();
+}
+const TUTUS = ['#ff4fa3', '#8b6cf0', '#3b5bff', '#ffffff', '#f4c14d'];
+const rondaPista = (i, t) => { const a = t * .42 + i * TAU / 5; return [548 + 205 * Math.cos(a), 660 + 112 * Math.sin(a), a]; };
+function dibujarPatinadoras(t) {
+  const X = pincel;
+  // La estela de brillitos detrás de cada una
+  X.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 5; i++) for (let j = 1; j <= 10; j++) {
+    const [x, y] = rondaPista(i, t - j * .1); X.globalAlpha = (1 - j / 11) * .6;
+    estampar(j % 2 ? BRILLO.rosa : BRILLO.oro, x, y - 4, (1 - j / 11) * 24 * tamFig);
+  }
+  X.globalAlpha = 1; X.globalCompositeOperation = 'source-over';
+  const orden = [0, 1, 2, 3, 4].map(i => [i, ...rondaPista(i, t)]).sort((a, b) => a[2] - b[2]);
+  for (const [i, x, y, a] of orden) patinadora(x, y, (.8 + .32 * (y - 548) / 224) * 1.75 * tamFig, -Math.sin(a) >= 0 ? 1 : -1, TUTUS[i], t, i * 1.7);
+  // Una que entra en calor en la activación de patinadores
+  const ida = t * .9; patinadora(776 + 58 * Math.sin(ida), 353, .95 * Math.min(tamFig, 1.2), Math.cos(ida) >= 0 ? 1 : -1, '#ff4fa3', t, 9);
+}
+
+function haz(s, p, [r, g, b], ancho, alfa) {
+  const X = pincel, dx = p[0] - s[0], dy = p[1] - s[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+  const d = X.createLinearGradient(s[0], s[1], p[0], p[1]);
+  d.addColorStop(0, `rgba(${r},${g},${b},${alfa})`); d.addColorStop(1, `rgba(${r},${g},${b},${alfa * .35})`);
+  X.fillStyle = d; X.beginPath();
+  X.moveTo(s[0] + nx * 3, s[1] + ny * 3); X.lineTo(p[0] + nx * ancho, p[1] + ny * ancho); X.lineTo(p[0] - nx * ancho, p[1] - ny * ancho); X.lineTo(s[0] - nx * 3, s[1] - ny * 3); X.fill();
+  X.save(); X.translate(p[0], p[1]); X.scale(1, .55);
+  const c = X.createRadialGradient(0, 0, 0, 0, 0, ancho * 1.4);
+  c.addColorStop(0, `rgba(${r},${g},${b},${Math.min(1, alfa * 1.8)})`); c.addColorStop(1, `rgba(${r},${g},${b},0)`);
+  X.fillStyle = c; X.beginPath(); X.arc(0, 0, ancho * 1.4, 0, TAU); X.fill(); X.restore();
+}
+function dibujarLuces(t) {
+  const X = pincel;
+  X.globalCompositeOperation = 'screen';
+  // El túnel LED: los aros cambian de color y la luz corre por ellos; cada tanto, un golpe de luz
+  const { x, y, radios } = PLANO.tunel, golpe = Math.max(0, Math.sin(t * 1.6)) ** 8;
+  X.lineCap = 'round';
+  radios.forEach((r, i) => {
+    const tono = 290 + 48 * Math.sin(t * 1.1 + i * .9);
+    X.beginPath(); X.moveTo(x - r, y + 13); X.lineTo(x - r, y); X.arc(x, y, r, Math.PI, 0); X.lineTo(x + r, y + 13);
+    X.setLineDash([]); X.lineWidth = 11; X.strokeStyle = `hsla(${tono},100%,62%,${.2 + golpe * .3})`; X.stroke();
+    X.setLineDash([16, 12]); X.lineDashOffset = (i % 2 ? 1 : -1) * t * 46; X.lineWidth = 3.4; X.strokeStyle = `hsla(${tono},100%,${76 + golpe * 18}%,.95)`; X.stroke();
+  });
+  X.setLineDash([]);
+  // Reflectores: los dos del fondo barren la pista; los dos de adelante siguen a dos patinadoras
+  const COLORES = [[255, 79, 163], [180, 140, 255], [255, 241, 194], [127, 155, 255]];
+  PLANO.reflectores.forEach((s, i) => {
+    const p = i < 2 ? [548 + 180 * Math.sin(t * .43 + i * 1.9), 650 + 100 * Math.sin(t * .31 + i * 2.6)] : rondaPista(i === 2 ? 0 : 2, t);
+    haz(s, [p[0], p[1] - 12], COLORES[i], 46, .5);
+  });
+  // Flash del sector de fotos
+  const f = t % 3.7;
+  if (f < .3) { X.globalCompositeOperation = 'lighter'; X.globalAlpha = 1 - f / .3; estampar(BRILLO.blanco, 262, 336, 110); X.globalAlpha = 1; }
+  X.globalCompositeOperation = 'source-over';
+}
+
+// La referencia elegida: el resto del plano se oscurece y el lugar queda marcado con una línea que corre
+let zonaFija = null, zonaMouse = null, zonaDesde = 0;
+function trazarZonas(polys) { for (const q of polys) { pincel.moveTo(q[0][0], q[0][1]); for (const [a, b] of q.slice(1)) pincel.lineTo(a, b); pincel.closePath(); } }
+function dibujarZona(t) {
+  const zona = zonaFija || zonaMouse; if (!zona) return;
+  const X = pincel, f = pausado ? 1 : Math.min(1, (t - zonaDesde) / .35), polys = PLANO.zonas[zona];
+  X.beginPath(); X.rect(0, PLANO.y0, PLANO.ancho, PLANO.alto); trazarZonas(polys);
+  X.fillStyle = `rgba(5,14,69,${.64 * f})`; X.fill('evenodd');
+  X.lineJoin = 'round'; X.beginPath(); trazarZonas(polys);
+  X.lineWidth = 12 * tamFig; X.strokeStyle = `rgba(255,79,163,${.25 * f})`; X.stroke();
+  X.setLineDash([14, 9]); X.lineDashOffset = -t * 30; X.lineWidth = 4 * tamFig;
+  X.strokeStyle = `rgba(255,209,231,${(.8 + .2 * Math.sin(t * 4)) * f})`; X.stroke(); X.setLineDash([]);
+}
+
+function dibujarPlano(t) {
+  if (!lienzo.width) medirPlano();
+  if (!lienzo.width || !basePlano.complete || !basePlano.naturalWidth) return;
+  const X = pincel;
+  X.setTransform(escalaPlano, 0, 0, escalaPlano, 0, -PLANO.y0 * escalaPlano);
+  X.globalCompositeOperation = 'source-over'; X.globalAlpha = 1;
+  X.drawImage(basePlano, 0, PLANO.y0, PLANO.ancho, PLANO.alto);
+  // La sala con las luces un poco más bajas, como cuando empieza el show
+  X.fillStyle = 'rgba(5,14,69,.17)'; X.fillRect(0, PLANO.y0, PLANO.ancho, PLANO.alto);
+  X.globalCompositeOperation = 'lighter';
+  PLANO.focos.forEach(([x, y], i) => { X.globalAlpha = .2 + .3 * (.5 + .5 * Math.sin(t * 1.7 + i * 1.3)); estampar(BRILLO.calido, x, y, 22); });
+  X.globalAlpha = 1; X.globalCompositeOperation = 'source-over';
+  dibujarPublico(t); dibujarGente(t); dibujarPatinadoras(t); dibujarLuces(t); dibujarZona(t);
+}
+
+let planoVisible = false, planoRAF = 0, planoUltimo = 0;
+function cuadroPlano(ms) {
+  planoRAF = 0;
+  if (!planoVisible || pausado || document.hidden) { dibujarPlano(ms / 1000); return; }
+  planoRAF = requestAnimationFrame(cuadroPlano);
+  if (POCOS && ms - planoUltimo < 31) return;
+  planoUltimo = ms; dibujarPlano(ms / 1000);
+}
+function arrancarPlano() { if (!planoRAF) planoRAF = requestAnimationFrame(cuadroPlano); }
+new ResizeObserver(() => { medirPlano(); arrancarPlano(); }).observe(lienzo);
+basePlano.addEventListener('load', arrancarPlano);
+document.addEventListener('visibilitychange', arrancarPlano);
+new IntersectionObserver(([en]) => {
+  planoVisible = en.isIntersecting;
+  const pl = $('#plano');
+  if (en.isIntersecting && !pl.classList.contains('visto')) { pl.classList.add('visto'); setTimeout(() => pl.classList.add('listo'), 1600); }
+  arrancarPlano();
+}, { threshold: .12 }).observe($('#plano'));
+// Las referencias: tocar una la marca en el plano (y otra vez, la suelta); con el mouse, también al pasar por encima
+$$('#referencias [data-zona]').forEach(b => {
+  b.addEventListener('click', () => {
+    zonaFija = zonaFija === b.dataset.zona ? null : b.dataset.zona; zonaDesde = performance.now() / 1000;
+    $$('#referencias [data-zona]').forEach(o => o.setAttribute('aria-pressed', String(o.dataset.zona === zonaFija)));
+    if (zonaFija) $('#plano').scrollIntoView({ behavior: QUIETO ? 'auto' : 'smooth', block: 'nearest' });
+    arrancarPlano();
+  });
+  if (MOUSE) {
+    b.addEventListener('pointerenter', () => { zonaMouse = b.dataset.zona; if (!zonaFija) zonaDesde = performance.now() / 1000; arrancarPlano(); });
+    b.addEventListener('pointerleave', () => { zonaMouse = null; arrancarPlano(); });
+  }
+});
+// Con el mouse, el plano se inclina un poco hacia donde está el puntero
+if (MOUSE && !QUIETO) {
+  const pl = $('#plano'), giro = pl.querySelector('.plano-giro');
+  pl.addEventListener('pointermove', e => {
+    if (pausado || !pl.classList.contains('listo')) return;
+    const r = pl.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    giro.style.transform = `rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg)`;
+  });
+  pl.addEventListener('pointerleave', () => { giro.style.transform = ''; });
+}
+
 // ───── Pausar todo (WCAG 2.2.2) ─────
 function pausar(si) {
   pausado = si; document.body.classList.toggle('quieto', si);
   $('#pausa').setAttribute('aria-pressed', String(si)); $('#pausa').textContent = si ? 'Reanudar animaciones' : 'Pausar animaciones';
-  videos.forEach(mover); ponerToma(); reloj();
+  videos.forEach(mover); ponerToma(); reloj(); arrancarPlano();
   if (purpurina) { if (si) purpurina.stop(); else purpurina.start(); }
 }
 $('#pausa').addEventListener('click', () => pausar(!pausado));

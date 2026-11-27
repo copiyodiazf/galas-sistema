@@ -123,6 +123,16 @@ function cronogramaDe(c) {
   return { titulo: limpio(c.titulo, 80) || 'Cronograma del show', bloques }
 }
 
+// Croquis del lugar (EPA, 27/11/2026): la imagen va en el mail de bienvenida, después del cronograma, y lleva a la
+// sección #croquis de la página (donde está animado). { "titulo", "texto", "imagen": "assets/croquis/croquis-mail.jpg" }
+// La imagen, JPG o PNG (Outlook no muestra WebP) y dentro de la carpeta del tema.
+function croquisDe(c) {
+  if (!c?.imagen) return null
+  const imagen = limpio(c.imagen, 200)
+  if (!/^assets\/[\w/.-]+\.(jpe?g|png)$/i.test(imagen) || imagen.includes('..')) throw new Error(`sitio.json, croquis: la imagen "${c.imagen}" va como assets/croquis/croquis.jpg (JPG o PNG)`)
+  return { titulo: limpio(c.titulo, 80) || 'Croquis del lugar', texto: limpio(c.texto, 300) || null, imagen, enlace: limpio(c.enlace, 80) || null }
+}
+
 // Mail de bienvenida (EPA, 27/11/2026): le llega al comprador cuando en la puerta escanean la primera entrada de su
 // compra, con su nombre, unas palabras del show y el cronograma. Sin "bienvenida" en la ficha no se manda nada.
 // En el asunto y en los párrafos, {nombre} es el primer nombre del comprador. Después del cronograma: "cierre" (un
@@ -230,6 +240,7 @@ export function leerSitio(archivo = process.env.SITIO_ARCHIVO || 'sitio.json') {
       // Confeti al confirmarse la compra (opcional): colores por id de evento y "*" para los demás.
       festejo: festejoDe(s.festejo),
       cronograma: cronogramaDe(s.cronograma),
+      croquis: croquisDe(s.croquis),
       bienvenida: bienvenidaDe(s.bienvenida),
       feriantes: s.feriantes?.whatsapp ? { titulo: limpio(s.feriantes.titulo || 'Feriantes y emprendedores', 80), texto: limpio(s.feriantes.texto, 600),
         whatsapp: String(s.feriantes.whatsapp).replace(/\D/g, ''), mensaje: limpio(s.feriantes.mensaje, 200) } : null,

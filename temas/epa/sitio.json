@@ -153,6 +153,13 @@
       }
     ]
   },
+  "croquis": {
+    "_ayuda": "Croquis del Estadio Arena que mandó la escuela el 27/11/2026 (original en C:\\epa-gala\\material\\croquis; lo arma herramientas/croquis-epa.py, con CROKIS corregido). Va en el mail de bienvenida después del cronograma y lleva a la sección animada #croquis de la página.",
+    "titulo": "Croquis del lugar",
+    "texto": "Por dónde se entra, dónde quedan las tribunas y por dónde se sale a los foodtrucks.",
+    "imagen": "assets/croquis/croquis-mail.jpg",
+    "enlace": "Miralo animado en la página"
+  },
   "bienvenida": {
     "_ayuda": "Mail que le llega al comprador cuando escanean la primera entrada de su compra en la puerta (una vez por compra). {nombre} = su primer nombre. Lleva el cronograma de arriba.",
     "asunto": "{nombre}, ¡te damos la bienvenida a Sé la princesa que quieras ser!",
