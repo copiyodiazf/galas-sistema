@@ -156,13 +156,15 @@
   "bienvenida": {
     "_ayuda": "Mail que le llega al comprador cuando escanean la primera entrada de su compra en la puerta (una vez por compra). {nombre} = su primer nombre. Lleva el cronograma de arriba.",
     "asunto": "{nombre}, ¡te damos la bienvenida a Sé la princesa que quieras ser!",
-    "titulo": "¡Hola, {nombre}! Qué alegría que estés acá",
+    "titulo": "¡Hola, {nombre}! Qué alegría que estés acá.",
     "parrafos": [
-      "Ya estás en el Estadio Arena y en un ratito empieza la magia. Esta noche las patinadoras de EPA, de nuestras sedes del Club Sarmiento, el Club Atlético Carlos Paz y el Club Martín Ferreyra, te van a llevar por los cuentos de princesas, sobre ruedas.",
-      "Detrás de cada coreografía hay un año entero de entrenamientos, caídas, abrazos y sueños. Hoy es su noche: aplaudí fuerte, emocionate y viví cada número con ellas.",
-      "Te dejamos el cronograma para que no te pierdas ningún número:"
+      "Hoy nuestra gran familia EPA se reúne para celebrar un año de aprendizajes, esfuerzo y sueños compartidos.",
+      "Detrás de cada coreografía hay una historia de superación, un equipo de profes que acompaña y una familia que alienta.",
+      "Esta noche también es tuya. Emocionate, aplaudí fuerte y disfrutá de cada momento."
     ],
-    "cierre": "¡Que disfrutes el show, {nombre}! Hoy cada una es la princesa que quiere ser.",
-    "firma": "Con cariño, EPA · Escuela de Patín Artístico"
+    "cierre": "Gracias por acompañarnos y ser parte de esta familia. Deseamos que esta noche se transforme en un recuerdo inolvidable.",
+    "remate": "¡Que comience la magia! ✦",
+    "firma": ["Con cariño,", "Equipo EPA ♥"],
+    "despedida": "Donde los sueños se construyen en equipo."
   }
 }

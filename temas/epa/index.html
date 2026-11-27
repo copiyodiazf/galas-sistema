@@ -663,7 +663,7 @@ body.quieto .tramo .hora,body.quieto .tramo .tarjeta-crono,body.quieto .tramo .n
     <div class="envase">
       <p class="ante entra">Domingo 13 de diciembre · Estadio Arena</p>
       <h2 class="entra" id="t-crono">Cronograma <em>del show</em></h2>
-      <p class="bajada entra" id="crono-bajada">Doce números y una sola noche. Buscá el de tu patinadora y quedate hasta el saludo final.</p>
+      <p class="bajada entra" id="crono-bajada" style="text-wrap:pretty">Cada coreografía cuenta una historia, cada patinador tiene un sueño y esta noche todos merecen brillar. Vivamos juntos la magia de principio a&nbsp;fin.</p>
       <ol class="linea" id="linea"></ol>
     </div>
   </section>
@@ -821,9 +821,6 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 // ───── El cronograma (sitio.json → "cronograma", el mismo que va en el mail de bienvenida): cada horario entra al verse ─────
 function pintarCronograma(cr) {
   if (!cr?.bloques?.length) return;
-  const total = cr.bloques.reduce((a, b) => a + b.numeros.filter(x => x.n).length, 0);
-  const nombres = ['', 'Un número', 'Dos números', 'Tres números', 'Cuatro números', 'Cinco números', 'Seis números', 'Siete números', 'Ocho números', 'Nueve números', 'Diez números', 'Once números', 'Doce números'];
-  if (nombres[total]) $('#crono-bajada').textContent = `${nombres[total]} y una sola noche. Buscá el de tu patinadora y quedate hasta el saludo final.`;
   const estrella = '<svg viewBox="0 0 20 20" aria-hidden="true"><use href="#estrella" width="20" height="20"/></svg>';
   $('#linea').innerHTML = cr.bloques.map(b => {
     const final = b.numeros.length === 1 && !b.numeros[0].n;

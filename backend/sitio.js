@@ -125,15 +125,20 @@ function cronogramaDe(c) {
 
 // Mail de bienvenida (EPA, 27/11/2026): le llega al comprador cuando en la puerta escanean la primera entrada de su
 // compra, con su nombre, unas palabras del show y el cronograma. Sin "bienvenida" en la ficha no se manda nada.
-// En el asunto y en los párrafos, {nombre} es el primer nombre del comprador.
+// En el asunto y en los párrafos, {nombre} es el primer nombre del comprador. Después del cronograma: "cierre" (un
+// párrafo), "remate" (una frase grande), "firma" (una línea o varias: ["Con cariño,", "Equipo EPA ♥"]) y "despedida"
+// (la frase de la escuela, al pie). En el mail, ✦ sale dorado y ♥ rosa.
 function bienvenidaDe(b) {
   if (!b || !Array.isArray(b.parrafos) || !b.parrafos.length) return null
+  const firma = (Array.isArray(b.firma) ? b.firma : [b.firma]).map(l => limpio(l, 120)).filter(Boolean).slice(0, 4)
   return {
     asunto: limpio(b.asunto, 140) || '¡Te damos la bienvenida, {nombre}!',
     titulo: limpio(b.titulo, 100) || '¡Hola, {nombre}!',
     parrafos: b.parrafos.map(p => limpio(p, 700)).filter(Boolean).slice(0, 5),
     cierre: limpio(b.cierre, 300) || null,
-    firma: limpio(b.firma, 120) || null,
+    remate: limpio(b.remate, 120) || null,
+    firma: firma.length ? firma : null,
+    despedida: limpio(b.despedida, 160) || null,
   }
 }
 
