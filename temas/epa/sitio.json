@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Show de Fin de Año 2026 de EPA · Escuela de Patín Artístico (Villa Carlos Paz, Córdoba): \"Sé la princesa que quieras ser\", domingo 13/12 en el Estadio Arena. Armado el 21/11/2026 con los flyers, 7 videos del show 2025 y la patinadora animada que mandó la escuela por WhatsApp (el Instagram no se pudo bajar). FALTAN de la escuela: los precios (y si el servicio va adentro o aparte), si hay más de una función, si es numerada, la regla de las dos cuentas de Chytapay (primeras 500 a una cuenta o emparejar), el WhatsApp de consultas y la dirección exacta. Sin tipos, la función se ve como \"Entradas muy pronto\". Entre 800 y 1000 entradas el año pasado. La hora (20:00) sale del cronograma del 27/11.",
+  "_ayuda": "Show de Fin de Año 2026 de EPA · Escuela de Patín Artístico (Villa Carlos Paz, Córdoba): \"Sé la princesa que quieras ser\", domingo 13/12 en el Estadio Arena. Armado el 21/11/2026 con los flyers, 7 videos del show 2025 y la patinadora animada que mandó la escuela por WhatsApp (el Instagram no se pudo bajar). 30/11/2026, José: entrada a $10.000 más el 10 % de servicio encima ($1.000, desglosado en pesos; CARGO_PCT=10, Distribución de Chytapay 8,11 % como Rítmica), una sola función a las 20 h, general (sin butacas, sin tope: cupo 100000 como El Quinto Elemento), y a producción. El WhatsApp de consultas es el de José (el mismo de las otras galas) hasta que la escuela pase el suyo. FALTAN de la escuela: la regla de las dos cuentas de Chytapay (no está armada: todo va a la cuenta que conecte la escuela), la apertura de puertas y la dirección exacta. Entre 800 y 1000 entradas el año pasado. La hora (20:00) sale del cronograma del 27/11.",
   "nombre": "Sé la Princesa · Show EPA 2026",
   "lema": "Escuela de Patín Artístico",
   "organiza": "EPA · Escuela de Patín Artístico",
@@ -7,6 +7,8 @@
   "direccion": "Villa Carlos Paz, Córdoba",
   "ciudad": "Villa Carlos Paz",
   "instagram": "epa_escuela_de_patin_artistico",
+  "desgloseServicio": true,
+  "ayudaWhatsapp": "5493854414082",
   "mail": {
     "_ayuda": "Colores del mail de las entradas: los del logo oficial (azul francia, rosa y el dorado de las estrellitas) sobre la noche azul de la página.",
     "encabezado": "#050e45",
@@ -43,7 +45,16 @@
       "imagen": "/assets/arte/arte-princesas-600.webp",
       "publicado": true,
       "artistas": [],
-      "tipos": [],
+      "tipos": [
+        {
+          "id": "general",
+          "nombre": "Entrada general",
+          "corto": "General",
+          "detalle": "Ubicación libre en las tribunas, por orden de llegada",
+          "precio": 10000,
+          "cupo": 100000
+        }
+      ],
       "hora": "20:00"
     }
   ],

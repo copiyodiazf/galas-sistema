@@ -62,6 +62,9 @@ app.use((req, res, next) => {
   if (req.headers['x-forwarded-proto'] === 'https') res.set('Strict-Transport-Security', 'max-age=15552000')
   next()
 })
+// Sin PUBLIC_URL, la dirección que da Render (RENDER_EXTERNAL_URL). En Rítmica PUBLIC_URL se cargó sin una letra
+// y los avisos de pago y los enlaces de los mails iban a una dirección que no existe (15/11/2026).
+if (!process.env.PUBLIC_URL && process.env.RENDER_EXTERNAL_URL) process.env.PUBLIC_URL = process.env.RENDER_EXTERNAL_URL
 // La API la usan solo las páginas del propio sitio. Los avisos de Chytapay no mandan "Origin"
 // (son de servidor a servidor): no les afecta.
 const ORIGENES = [process.env.PUBLIC_URL, process.env.FRONTEND_URL, ...String(process.env.ORIGENES_EXTRA || '').split(',')]
