@@ -432,6 +432,26 @@ Un servicio de Render por gala, todos del mismo código (en la cuenta de eventos
     ANTES de que Eugenia conecte. La base de producción todavía no tiene las funciones (`/api/config` sin eventos:
     la portada dice "Las entradas salen muy pronto").
 
+- **EPA · Show de Fin de Año** (tema `epa`, 30/11/2026, José: "pasemos a producción"): servicio `show-epa` →
+  **https://show-epa.onrender.com** (nombre libre al 30/11; falta crearlo).
+  - Una función, domingo 13/12 a las 20 h, entrada general **$10.000 + $1.000 de servicio** (`desgloseServicio`,
+    `CARGO_PCT=10`), sin tope (cupo 100000). Distribución de Chytapay **8,11 %** (como Rítmica): José $892,10 y la
+    escuela $10.001,42 por entrada.
+  - Base `gala_epa` en el Aiven de las galas (creada el 30/11/2026, con tablas y usuarios). Ese MySQL tiene
+    `max_connections` 46 y 9 bases: cada servicio abre hasta 10 (pool).
+  - Variables en `render-env-epa.txt` (git lo ignora): las de Rítmica con `QR_SECRET` y `CHYTAPAY_CLAVE_TOKENS` nuevos,
+    `TEMA=epa`, `DB_NAME=gala_epa`, `CHYTAPAY_SEDE=epa`, `MAX_PENDIENTES_IP=20` y `VENTA_ABIERTA=false` hasta que la
+    escuela conecte su cuenta. El mail es el mismo Gmail de las otras galas (tope de ~500 por día entre todas).
+  - Usuarios (jose admin, epa organizador, puerta1 y puerta2 control, boleteria venta) en
+    `backend/usuarios-panel-render-epa.txt`.
+  - El servicio se crea con `herramientas/crear-servicio-render.mjs show-epa render-env-epa.txt [--crear]` (clave de
+    API de la cuenta de eventos en `.render-key-galas`, git la ignora; copia la configuración de Rítmica). Sin
+    `PUBLIC_URL`, el servidor toma `RENDER_EXTERNAL_URL` (desde 28691e5).
+  - Falta (José, en el Portal de Chytapay): sede `epa` con `https://show-epa.onrender.com/api/webhooks/chytapay`, la
+    redirect_uri `https://show-epa.onrender.com/chytapay/vuelta`, Dominios autorizados (vacío o todas las galas) y
+    revisar la Distribución. Después, Panel → Herramientas → "Generar enlace" para la escuela y `VENTA_ABIERTA=true`.
+  - La regla de las **dos cuentas** de Chytapay de la escuela NO está armada: todo va a la cuenta que conecte.
+
 ## Pendiente
 - Santiago Rítmica: **numeración confirmada** (José, 17/11/2026: "mirando hacia el escenario las butacas ascienden de
   derecha a izquierda" = `asiento1: derecha`, como estaba). **Reservadas** para las invitaciones de Eugenia, en la

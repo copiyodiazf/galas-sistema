@@ -9,3 +9,4 @@ capturas/
 backend/crear-base-aiven.mjs
 *.log
 respaldos/
+.render-key*
