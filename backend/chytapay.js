@@ -111,59 +111,82 @@ export async function quienSoy(idToken) {
 // así los payment.unmatched de esa cuenta llegan solo acá. Los avisos de cada cobro ya vienen por su
 // webhookUrl. Sin CHYTAPAY_SEDE no se hace nada (integración de una sola URL).
 export const sedeConfigurada = () => String(process.env.CHYTAPAY_SEDE || '').trim()
-export async function asignarSede(tokenAcademia) {
+export async function asignarSede(tokenAcademia, cuenta = 1) {
   const tenantKey = sedeConfigurada()
   if (!tenantKey) return { ok: false, motivo: 'sin CHYTAPAY_SEDE' }
   if (simulado()) return { ok: true, tenantKey, simulado: true }
   const hacer = t => pedir(`${cfg().urls.api}/my-integration/tenant`, { metodo: 'PUT', cuerpo: { tenantKey }, token: t })
-  const r = tokenAcademia ? await hacer(tokenAcademia) : await conToken(hacer)
+  const r = tokenAcademia ? await hacer(tokenAcademia) : await conToken(hacer, cuenta)
   if (r.status === 404) throw new Error(`La sede "${tenantKey}" no existe en el Portal de Chytapay (Tenants): creala con esa key y la URL de avisos de esta gala`)
   if (!r.ok) throw errorDe(r, 'No se pudo asignar la sede en Chytapay')
   return { ok: true, tenantKey }
 }
 
-// Guarda (o reemplaza) la cuenta de la academia conectada. Hay una sola por sistema.
-export async function guardarVinculo({ refreshToken, idToken, expiresIn }) {
+// ═══ Cuentas conectadas ═══
+// Una por sistema (id 1) o dos en las galas que reparten la venta entre dos cuentas (EPA, 30/11/2026: la escuela
+// cobra en dos cuentas; Chytapay no divide un cobro, así que cada compra se crea entera en una de las dos).
+// Guarda (o reemplaza) la cuenta conectada en ese lugar. La misma cuenta no puede quedar en los dos.
+export async function guardarVinculo({ refreshToken, idToken, expiresIn }, cuenta = 1) {
   const yo = await quienSoy(idToken)
+  const otra = await Vinculo.findOne({ where: { merchantUserId: yo.merchantUserId, activo: true }, raw: true })
+  if (otra && otra.id !== cuenta) {
+    const e = new Error(`Esa cuenta de Chytapay ya está conectada como cuenta ${otra.id}`)
+    e.mismaCuenta = otra.id
+    throw e
+  }
   const datos = {
-    id: 1, merchantUserId: yo.merchantUserId, nombre: yo.accountHolderName || yo.fantasyName || '', fantasia: yo.fantasyName || '',
+    id: cuenta, merchantUserId: yo.merchantUserId, nombre: yo.accountHolderName || yo.fantasyName || '', fantasia: yo.fantasyName || '',
     cuit: yo.accountHolderTaxId || '', email: yo.email || '', refreshCifrado: cifrar(refreshToken), conectadoEn: new Date(), activo: true,
   }
   await Vinculo.upsert(datos)
-  _token = { valor: idToken, vence: Date.now() + (expiresIn - 300) * 1000 }
+  _tokens.set(cuenta, { valor: idToken, vence: Date.now() + (expiresIn - 300) * 1000 })
   return datos
 }
 
-export async function vinculoActual() {
-  const v = await Vinculo.findByPk(1, { raw: true })
+export async function vinculoActual(cuenta = 1) {
+  const v = await Vinculo.findByPk(cuenta, { raw: true })
   return v && Number(v.activo) !== 0 ? v : null
 }
+// Las conectadas, en orden (1, 2).
+export async function vinculos() {
+  return (await Vinculo.findAll({ order: [['id', 'ASC']], raw: true })).filter(v => Number(v.activo) !== 0)
+}
+// A qué cuenta nuestra corresponde un comercio de Chytapay (los avisos de plata sin asignar traen merchantUserId).
+export async function cuentaDeComercio(merchantUserId) {
+  if (!merchantUserId) return null
+  const v = await Vinculo.findOne({ where: { merchantUserId: String(merchantUserId) }, raw: true })
+  return v ? v.id : null
+}
 
-// ═══ idToken de la academia (1 hora; se renueva con el refreshToken) ═══
-let _token = { valor: null, vence: 0 }
-let _renovando = null
-async function idToken() {
+// ═══ idToken de cada cuenta (1 hora; se renueva con su refreshToken) ═══
+const _tokens = new Map()      // cuenta → { valor, vence }
+const _renovando = new Map()   // cuenta → promesa de renovación en curso
+async function idToken(cuenta = 1) {
   const c = cfg()
-  if (_token.valor && Date.now() < _token.vence) return _token.valor
-  if (_renovando) return _renovando
-  _renovando = (async () => {
-    const v = await vinculoActual()
+  const t = _tokens.get(cuenta)
+  if (t?.valor && Date.now() < t.vence) return t.valor
+  if (_renovando.has(cuenta)) return _renovando.get(cuenta)
+  const p = (async () => {
+    const v = await vinculoActual(cuenta)
     if (!v) {
-      if (!c.prod && c.tokenPrueba) return c.tokenPrueba
-      throw new Error('La cuenta de Chytapay de la academia no está conectada (Panel → Herramientas → Conectar Chytapay)')
+      if (!c.prod && c.tokenPrueba && cuenta === 1) return c.tokenPrueba
+      throw new Error(`La cuenta ${cuenta} de Chytapay no está conectada (Panel → Herramientas → Conectar Chytapay)`)
     }
     const r = await pedir(`${c.urls.auth}/integration/oauth2/refresh`, { metodo: 'POST',
       cuerpo: { grantType: 'refresh_token', refreshToken: descifrar(v.refreshCifrado), clientId: c.clientId, clientSecret: c.clientSecret } })
-    if (!r.ok || !r.datos?.idToken) throw errorDe(r, 'No se pudo renovar el acceso a Chytapay (¿la academia desvinculó la cuenta?)')
-    _token = { valor: r.datos.idToken, vence: Date.now() + ((Number(r.datos.expiresIn) || 3600) - 300) * 1000 }
-    return _token.valor
+    if (!r.ok || !r.datos?.idToken) throw errorDe(r, `No se pudo renovar el acceso a la cuenta ${cuenta} de Chytapay (¿la desvincularon?)`)
+    _tokens.set(cuenta, { valor: r.datos.idToken, vence: Date.now() + ((Number(r.datos.expiresIn) || 3600) - 300) * 1000 })
+    return r.datos.idToken
   })()
-  try { return await _renovando } finally { _renovando = null }
+  _renovando.set(cuenta, p)
+  try { return await p } finally { _renovando.delete(cuenta) }
 }
-// Si la API dice 401, el token se tira y se reintenta una vez con uno nuevo.
-async function conToken(hacer) {
-  let r = await hacer(await idToken())
-  if (r.status === 401) { _token = { valor: null, vence: 0 }; r = await hacer(await idToken()) }
+// Si la API dice 401, el token se tira y se reintenta una vez con uno nuevo. Si no hay token (la cuenta no está
+// conectada o no se renueva), el error sale marcado `sinToken`: todavía no se le pidió nada a Chytapay.
+async function conToken(hacer, cuenta = 1) {
+  const token = async () => { try { return await idToken(cuenta) } catch (e) { e.sinToken = true; throw e } }
+  let r = await hacer(await token())
+  if (r.status === 401) { _tokens.delete(cuenta); r = await hacer(await token()) }
   return r
 }
 
@@ -171,33 +194,34 @@ async function conToken(hacer) {
 // Cobro de checkout: el comprador se identifica en el widget. Vence en expiresInMinutes (3 a 60).
 // webhookUrl: los avisos de ESTE cobro van a esta gala. Hace falta porque la integración es una sola
 // para todas las galas y su URL de avisos también (solo los payment.unmatched no lo respetan).
-export async function crearCobroCheckout({ referenceId, amount, description, expiresInMinutes = 60, metadata, webhookUrl }) {
+// cuenta: en cuál de las cuentas conectadas se crea (1 si la gala tiene una sola).
+export async function crearCobroCheckout({ referenceId, amount, description, expiresInMinutes = 60, metadata, webhookUrl, cuenta = 1 }) {
   if (simulado()) return { paymentRequestId: 'sim_' + referenceId, state: 'pending', simulado: true }
   const cuerpo = { type: 'checkout', referenceId, amount: Number(amount), description: String(description).slice(0, 500),
     expiresInMinutes: Math.min(60, Math.max(3, Math.round(expiresInMinutes))), ...(metadata ? { metadata } : {}),
     ...(/^https:\/\//.test(webhookUrl || '') ? { webhookUrl } : {}) }
-  const r = await conToken(t => pedir(`${cfg().urls.api}/payment-request`, { metodo: 'POST', cuerpo, token: t }))
+  const r = await conToken(t => pedir(`${cfg().urls.api}/payment-request`, { metodo: 'POST', cuerpo, token: t }), cuenta)
   if (r.status === 409) {
     // Ya existía (un reintento después de un timeout): se usa el que está.
-    const existente = await consultarCobro(referenceId)
+    const existente = await consultarCobro(referenceId, cuenta)
     if (existente) return existente
   }
   if (!r.ok || !r.datos?.paymentRequestId) throw errorDe(r, 'Chytapay no creó el cobro')
   return r.datos
 }
 
-// Estado de un cobro por nuestro referenceId. null si no existe.
-export async function consultarCobro(referenceId) {
+// Estado de un cobro por nuestro referenceId, con el acceso de la cuenta que lo creó. null si no existe.
+export async function consultarCobro(referenceId, cuenta = 1) {
   if (simulado()) return { referenceId, state: 'pending' }   // en simulado se paga con /api/dev/confirmar
-  const r = await conToken(t => pedir(`${cfg().urls.api}/payment-request/${encodeURIComponent(referenceId)}`, { token: t }))
+  const r = await conToken(t => pedir(`${cfg().urls.api}/payment-request/${encodeURIComponent(referenceId)}`, { token: t }), cuenta)
   if (r.status === 404) return null
   if (!r.ok) throw errorDe(r, 'No se pudo consultar el cobro en Chytapay')
   return r.datos
 }
 
 // ¿Está pagado del todo, por al menos el monto esperado?
-export async function cobroPagado(referenceId, totalEsperado) {
-  const c = await consultarCobro(referenceId)
+export async function cobroPagado(referenceId, totalEsperado, cuenta = 1) {
+  const c = await consultarCobro(referenceId, cuenta)
   if (!c) return { ok: false, motivo: 'no existe en Chytapay' }
   const estado = c.state || c.status
   if (estado !== 'total_payment') return { ok: false, motivo: `estado ${estado}`, cobro: c }

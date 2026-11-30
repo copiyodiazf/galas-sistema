@@ -197,6 +197,20 @@ function salaDe(s) {
   }
 }
 
+// Cómo se reparten las compras entre las dos cuentas:
+//   { "reparto": "parejo" } (o "parejo")             → cada compra va a la que lleva menos plata: quedan parejas.
+//   { "reparto": "primeras", "entradas": 500 } (o "primeras:500") → las primeras 500 entradas a la cuenta 1, el resto a la 2.
+// Cuentan las pagadas y las que se están pagando (para que una apertura con muchas compras a la vez no cargue todo en una).
+// "no" o nada = una sola cuenta. Lo que no se entiende queda en "parejo" (mejor repartir que mandar todo a una).
+export function dosCuentasDe(x) {
+  if (x == null || x === false || x === '' || x === 'no') return null
+  const txt = typeof x === 'string' ? x.trim().toLowerCase() : ''
+  const m = txt.match(/^primeras[:\s]*(\d+)$/)
+  const n = m ? Number(m[1]) : Number(x?.entradas)
+  if ((m || x?.reparto === 'primeras') && Number.isInteger(n) && n > 0) return { reparto: 'primeras', entradas: n }
+  return { reparto: 'parejo' }
+}
+
 export function leerSitio(archivo = process.env.SITIO_ARCHIVO || 'sitio.json') {
   const ruta = isAbsolute(archivo) ? archivo : join(aqui, archivo)
   const s = JSON.parse(readFileSync(ruta, 'utf8'))
@@ -224,6 +238,8 @@ export function leerSitio(archivo = process.env.SITIO_ARCHIVO || 'sitio.json') {
       // true = el organizador también emite y ve las cortesías (El Quinto Elemento, José 27/11/2026). Sin eso, como
       // desde el 21/11: son solo de la administración.
       cortesiasOrganizador: s.cortesiasOrganizador === true,
+      // Dos cuentas de Chytapay (EPA, 30/11/2026): cada compra online se cobra ENTERA en una de las dos. Sin esto, una.
+      dosCuentas: dosCuentasDe(s.dosCuentas),
       mail: coloresMail(s.mail || {}),
       // Secciones opcionales de la página: quiénes somos y el llamado a feriantes/emprendedores.
       sobre: s.sobre?.titulo ? { titulo: limpio(s.sobre.titulo, 80), parrafos: (s.sobre.parrafos || []).map(p => limpio(p, 600)).filter(Boolean).slice(0, 6) } : null,

@@ -22,11 +22,11 @@ import QRCode from 'qrcode'
 import nodemailer from 'nodemailer'
 import { Op, QueryTypes, fn, col } from 'sequelize'
 import { sequelize, Orden, Entrada, Usuario, Visita, SinImputar, Evento, Imagen } from './models/index.js'
-import { leerSitio, normalizarEvento } from './sitio.js'
+import { leerSitio, normalizarEvento, dosCuentasDe } from './sitio.js'
 import { crearSala, butacasDe, leerButacas, tipoDeButaca, etiquetaButaca, resumenButacas, cupoDeSala, elegirMejores } from './butacas.js'
 import { crearApartadas, clienteValido } from './apartadas.js'
 import { chytapayConfigurado, chytapayEsProduccion, clavePublicable, crearCobroCheckout, cobroPagado, firmaValida,
-  urlAutorizar, canjearCode, guardarVinculo, vinculoActual, asignarSede, sedeConfigurada } from './chytapay.js'
+  urlAutorizar, canjearCode, guardarVinculo, vinculoActual, vinculos, cuentaDeComercio, asignarSede, sedeConfigurada } from './chytapay.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 dotenv.config({ path: join(__dirname, '.env') })
@@ -40,6 +40,9 @@ const { sitio: SITIO, eventos: SEMILLAS } = leerSitio(process.env.SITIO_ARCHIVO 
 // Butacas numeradas (Santiago Rítmica en el Paraninfo, 11/11/2026): con "sala" en la ficha, cada entrada es
 // una butaca que el público elige en el plano. Sin sala, todo sigue por cantidad, como en las otras galas.
 const SALA = crearSala(SITIO.sala)
+// Dos cuentas de Chytapay (EPA, 30/11/2026): cada compra online se cobra entera en una de las dos, según el reparto de
+// la ficha (`dosCuentas`). REPARTO_CUENTAS en Render lo cambia sin tocar la ficha ("parejo", "primeras:500" o "no").
+const DOS_CUENTAS = process.env.REPARTO_CUENTAS ? dosCuentasDe(process.env.REPARTO_CUENTAS) : SITIO.dosCuentas
 // No todas las funciones de la sala tienen por qué ser numeradas (sala.funciones; sin la lista, todas). En Rítmica,
 // desde el 20/11/2026 solo la de las 16 h (José): a las 18 y a las 21 h se compra por cantidad y la ubicación es por
 // orden de llegada. La capacidad de esas funciones sigue siendo la de la sala (sus butacas de cada zona, sin las
@@ -881,6 +884,23 @@ const compraParaRetomar = v => Orden.findOne({ where: { estado: 'pendiente', met
   createdAt: { [Op.gte]: new Date(Date.now() - (RESERVA_MINUTOS - RETOMAR_MINIMO) * 60000) },
   evento: v.evento, tipo: v.tipo, cantidad: v.cantidad, dni: v.dni, email: v.email, butacas: v.butacas || null }, order: [['createdAt', 'DESC']] })
 
+// En qué cuenta de Chytapay se cobra una compra nueva: la lista en orden de preferencia (la segunda queda de
+// respaldo si la primera no tiene acceso). Con una sola cuenta, siempre la 1. Con dos conectadas, según el reparto:
+// "parejo" = la que lleva menos plata; "primeras" = la 1 hasta llenar sus N entradas, después la 2. Cuentan las
+// pagadas y las que se están pagando: en una apertura, con muchas compras a la vez, se van alternando.
+async function cuentasParaCobro(v) {
+  if (!DOS_CUENTAS) return [1]
+  const conectadas = (await vinculos()).map(x => x.id).filter(id => id === 1 || id === 2)
+  if (conectadas.length < 2) return conectadas.length ? conectadas : [1]
+  const filas = await Orden.findAll({ where: { metodo: 'chytapay', [Op.or]: [{ estado: 'pagada' },
+    { estado: 'pendiente', createdAt: { [Op.gte]: new Date(Date.now() - RESERVA_MINUTOS * 60000) } }] },
+    attributes: ['cuenta', [fn('SUM', col('total')), 'plata'], [fn('SUM', col('cantidad')), 'entradas']], group: ['cuenta'], raw: true })
+  const de = c => filas.filter(f => (Number(f.cuenta) || 1) === c).reduce((a, f) => ({ plata: a.plata + Number(f.plata || 0), entradas: a.entradas + Number(f.entradas || 0) }), { plata: 0, entradas: 0 })
+  const [uno, dos] = [de(1), de(2)]
+  const primera = DOS_CUENTAS.reparto === 'primeras' ? (uno.entradas + v.cantidad <= DOS_CUENTAS.entradas ? 1 : 2) : (dos.plata < uno.plata ? 2 : 1)
+  return primera === 1 ? [1, 2] : [2, 1]
+}
+
 // Por conexión (IP): en los datos móviles muchas familias salen por la MISMA IP (CGNAT), y en la apertura de una venta
 // con butacas todas compran a la vez. Se suben desde Render sin tocar el código (MAX_COMPRAS_IP_MINUTO, MAX_SALA_IP_MINUTO).
 // El plano: 300 por minuto (antes 120). Con las butacas apartadas al tocarlas, la compra lo pide cada 8 s para que se
@@ -907,7 +927,9 @@ app.post('/api/orders', rateLimit({ windowMs: 60000, max: COMPRAS_IP_MINUTO }), 
     const id = 'orden_' + randomUUID()
     const { subtotal, cargo, total } = importes(v.precio, v.cantidad, CARGO_PCT)
     const { precio, ...datos } = v
-    const r = await crearOrdenConCupo({ id, ...datos, metodo: 'chytapay', subtotal, cargo, total, estado: 'pendiente' }, { reemplazar: true, cliente })
+    const cuentas = await cuentasParaCobro(v)
+    const r = await crearOrdenConCupo({ id, ...datos, metodo: 'chytapay', subtotal, cargo, total, estado: 'pendiente', ...(DOS_CUENTAS ? { cuenta: cuentas[0] } : {}) },
+      { reemplazar: true, cliente })
     if (r.error) return res.status(r.status).json({ error: r.error, ...(r.ocupadas ? { ocupadas: r.ocupadas, sala: r.sala } : {}) })
     pendientesPorIp.get(ip)?.push({ id, t: Date.now() }) ?? pendientesPorIp.set(ip, [{ id, t: Date.now() }])
 
@@ -915,15 +937,24 @@ app.post('/api/orders', rateLimit({ windowMs: 60000, max: COMPRAS_IP_MINUTO }), 
     // El comprador ve un solo precio: una sola descripción con el total, sin el costo de servicio aparte.
     const ev = eventoDe(v.evento)
     const etiqueta = `${v.cantidad} × ${tipoDe(ev, v.tipo).nombre}${v.butacas ? ` (${resumenButacas(SALA, v.butacas.split(','))})` : ''} · ${ev.nombre} ${fechaCorta(ev)}`.slice(0, 200)
-    let cobro
-    try {
-      cobro = await crearCobroCheckout({ referenceId: id, amount: total, description: etiqueta,
-        expiresInMinutes: RESERVA_MINUTOS, metadata: { orden: id, evento: ev.id }, webhookUrl: `${PUBLIC_URL}/api/webhooks/chytapay` })
-    } catch (e) {
-      await Orden.destroy({ where: { id, estado: 'pendiente' } }).catch(() => {})
-      throw e
+    // Con dos cuentas, si la elegida no tiene acceso (la desvincularon, no renueva el token) se cobra en la otra.
+    // Solo en ese caso: si el pedido llegó a Chytapay y falló, no se prueba en la otra (podría quedar un cobro en cada una).
+    let cobro, cuenta = cuentas[0]
+    for (const c of cuentas) {
+      try {
+        cobro = await crearCobroCheckout({ referenceId: id, amount: total, description: etiqueta, cuenta: c,
+          expiresInMinutes: RESERVA_MINUTOS, metadata: { orden: id, evento: ev.id }, webhookUrl: `${PUBLIC_URL}/api/webhooks/chytapay` })
+        cuenta = c
+        break
+      } catch (e) {
+        if (!e.sinToken || c === cuentas[cuentas.length - 1]) {
+          await Orden.destroy({ where: { id, estado: 'pendiente' } }).catch(() => {})
+          throw e
+        }
+        console.error(`⚠️ Cuenta ${c} de Chytapay sin acceso (${e?.message || e}): la compra se cobra en la otra`)
+      }
     }
-    await Orden.update({ paymentId: cobro.paymentRequestId }, { where: { id } })
+    await Orden.update({ paymentId: cobro.paymentRequestId, ...(DOS_CUENTAS ? { cuenta } : {}) }, { where: { id } })
     // Desde acá las cuida la compra (la hora para transferir): lo apartado al tocarlas se suelta. Recién ahora, con
     // el cobro creado: si Chytapay fallaba, la compra se borraba y las butacas tenían que seguir siendo suyas.
     if (cliente) APARTADAS.soltarTodas(v.evento, cliente)
@@ -942,7 +973,7 @@ app.post('/api/orders', rateLimit({ windowMs: 60000, max: COMPRAS_IP_MINUTO }), 
 async function verificarYEmitir(orden) {
   if (orden.estado === 'pagada') return true
   if (orden.metodo !== 'chytapay') return false
-  const r = await cobroPagado(orden.id, orden.total)
+  const r = await cobroPagado(orden.id, orden.total, Number(orden.cuenta) || 1)
   if (!r.ok) return false
   await confirmarYEmitir(orden, { pagador: r.cobro?.reconciledPayerName })
   return true
@@ -1005,10 +1036,12 @@ app.post('/api/webhooks/chytapay', limiteAvisos, async (req, res) => {
       // persona, pagó tarde o pagó dos veces). Se registra para que la asigne a mano.
       // Con sedes, cada gala recibe solo los de su academia: si llega uno de otra sede, no es nuestro.
       if (d.tenantKey && sedeConfigurada() && d.tenantKey !== sedeConfigurada()) return console.log(`ℹ️ Pago sin imputar de otra sede (${d.tenantKey}): ignorado`)
+      // Con dos cuentas, a cuál entró la plata (el aviso trae el comercio): ahí la tiene que asignar la academia.
+      const cuenta = DOS_CUENTAS ? await cuentaDeComercio(d.merchantUserId) : null
       const fila = await SinImputar.create({ avisoId: avisoId || null, motivo: d.reason, monto: d.amount, pagador: d.payerName,
         pagadorCuil: d.payerCuil != null ? String(d.payerCuil) : null, orden_id: d.paymentRequest?.referenceId || null,
-        fecha: d.operationDate ? new Date(d.operationDate) : new Date() }).catch(e => { if (!/unique/i.test(e?.name || '')) throw e })
-      console.log(`⚠️ Pago SIN IMPUTAR: ${pesos(d.amount)} de ${d.payerName || 'desconocido'} (${d.reason})`)
+        fecha: d.operationDate ? new Date(d.operationDate) : new Date(), ...(cuenta ? { cuenta } : {}) }).catch(e => { if (!/unique/i.test(e?.name || '')) throw e })
+      console.log(`⚠️ Pago SIN IMPUTAR: ${pesos(d.amount)} de ${d.payerName || 'desconocido'} (${d.reason})${cuenta ? ` · cuenta ${cuenta}` : ''}`)
       await emitirTardia(d, fila)
     } else if (d.event === 'refund.succeeded') {
       const ref = d.paymentRequest?.referenceId || d.referenceId
@@ -1191,6 +1224,7 @@ const filaOrden = (o, ingresos = {}) => {
     subtotal: o.subtotal, cargo: o.cargo, total: o.total, estado: o.estado,
     fecha: o.pagadaEn || o.createdAt, creada: o.createdAt, medioPago: o.medioPago, pagador: o.pagador,
     operacion: o.paymentId || null,   // el cobro en Chytapay: para cruzarlo con la cuenta del organizador
+    cuenta: DOS_CUENTAS && o.metodo === 'chytapay' ? Number(o.cuenta) || 1 : null,   // con dos cuentas: en cuál se cobró
     ingresadas: ingresos[o.id] || 0,
   }
 }
@@ -1244,6 +1278,18 @@ app.get('/api/admin/resumen', requireAuth(ORGANIZACION), async (req, res) => {
     const porPuntoFilas = await Orden.findAll({ where: { ...pagadas, metodo: 'punto' }, raw: true, group: ['vendedor'],
       attributes: ['vendedor', [fn('COUNT', col('id')), 'operaciones'], [fn('SUM', col('cantidad')), 'entradas'], [fn('SUM', col('subtotal')), 'subtotal'], [fn('SUM', col('cargo')), 'cargo'], [fn('SUM', col('total')), 'total']] })
     const cortesias = await Orden.sum('cantidad', { where: { evento: ev.id, estado: 'pagada', metodo: 'cortesia' } }) || 0
+    // Con dos cuentas de Chytapay: lo cobrado en cada una, para cruzarlo con sus movimientos.
+    let porCuenta = null
+    if (DOS_CUENTAS) {
+      const nombres = Object.fromEntries((await vinculos()).map(x => [x.id, x.fantasia || x.nombre || '']))
+      const filas = await Orden.findAll({ where: { ...pagadas, metodo: 'chytapay' }, raw: true, group: ['cuenta'],
+        attributes: ['cuenta', [fn('COUNT', col('id')), 'compras'], [fn('SUM', col('cantidad')), 'entradas'], [fn('SUM', col('total')), 'cobrado'], [fn('SUM', col('subtotal')), 'paraOrganizador']] })
+      porCuenta = [1, 2].map(c => {
+        const de = filas.filter(f => (Number(f.cuenta) || 1) === c)
+        const suma = k => de.reduce((a, f) => a + Number(f[k] || 0), 0)
+        return { cuenta: c, nombre: nombres[c] || null, compras: suma('compras'), entradas: suma('entradas'), cobrado: suma('cobrado'), paraOrganizador: suma('paraOrganizador') }
+      })
+    }
     const pendientes = await Orden.count({ where: { evento: ev.id, estado: 'pendiente', metodo: 'chytapay', createdAt: { [Op.gte]: new Date(Date.now() - RESERVA_MINUTOS * 60000) } } })
     // Sin ver las cortesías, tampoco cuenta quiénes entraron con una.
     const idsCortesia = ocultar ? (await Orden.findAll({ where: { evento: ev.id, metodo: 'cortesia' }, attributes: ['id'], raw: true })).map(o => o.id) : []
@@ -1259,7 +1305,7 @@ app.get('/api/admin/resumen', requireAuth(ORGANIZACION), async (req, res) => {
       // Sin ver las cortesías, la capacidad llega sin sus lugares: los libres son los mismos.
       tipos: Object.fromEntries(Object.entries(oc).map(([k, t]) => [k, { ...t, ...(ocultar ? { cupo: t.cupo - t.cortesias, cortesias: 0 } : {}),
         nombre: tipoDe(ev, k)?.nombre || k, ingresaron: ingresosPorTipo[k] || 0, sinTope: t.cupo >= SIN_TOPE }])),
-      cortesias: ocultar ? 0 : cortesias, pendientes, sinImputar, intentos, retenidas,
+      cortesias: ocultar ? 0 : cortesias, pendientes, sinImputar, intentos, retenidas, porCuenta,
       ordenes: Number(totales?.ordenes || 0), entradas: Number(totales?.entradas || 0),
       recaudado: Number(totales?.recaudado || 0), cobrado: Number(totales?.cobrado || 0), cargo: Number(totales?.cargo || 0),
       porDia: Object.values(porDia).sort((a, b) => b.dia.localeCompare(a.dia)),
@@ -1322,7 +1368,7 @@ app.get('/api/admin/exportar', requireAuth(ORGANIZACION), async (req, res) => {
     const ev = eventoDe(req.query.evento)
     const ordenes = await Orden.findAll({ where: { estado: 'pagada', metodo: sinCortesias(req), ...(ev ? { evento: ev.id } : {}) }, order: [['pagadaEn', 'ASC']] })
     const ing = await ingresosDe(ordenes.map(o => o.id))
-    const cols = ['id', 'fecha', 'eventoFecha', 'eventoNombre', 'tipoNombre', 'cantidad', ...(SALA ? ['butacas'] : []), 'nombre', 'email', 'dni', 'metodo', 'vendedor', 'cobro', 'pagador', 'operacion', 'subtotal', 'cargo', 'total', 'ingresadas']
+    const cols = ['id', 'fecha', 'eventoFecha', 'eventoNombre', 'tipoNombre', 'cantidad', ...(SALA ? ['butacas'] : []), 'nombre', 'email', 'dni', 'metodo', 'vendedor', 'cobro', 'pagador', 'operacion', ...(DOS_CUENTAS ? ['cuenta'] : []), 'subtotal', 'cargo', 'total', 'ingresadas']
     const celda = v => `"${String(v ?? '').replace(/"/g, '""')}"`
     const filas = ordenes.map(o => { const f = filaOrden(o, ing); f.fecha = new Date(f.fecha).toISOString(); return cols.map(c => celda(f[c])).join(';') })
     res.set('Content-Type', 'text/csv; charset=utf-8')
@@ -1442,7 +1488,7 @@ app.get('/api/admin/sin-imputar', requireAuth(ORGANIZACION), async (_req, res) =
   try {
     const filas = await SinImputar.findAll({ order: [['createdAt', 'DESC']], limit: 100, raw: true })
     res.json({ pagos: filas.map(f => ({ id: f.id, motivo: f.motivo, monto: Number(f.monto), pagador: f.pagador, orden: f.orden_id, fecha: f.fecha,
-      resuelto: Boolean(Number(f.resuelto)), emitida: Boolean(Number(f.emitida)) })) })
+      resuelto: Boolean(Number(f.resuelto)), emitida: Boolean(Number(f.emitida)), cuenta: f.cuenta || null })) })
   } catch (e) {
     console.error('❌ Error en sin-imputar:', e?.message || e)
     res.status(500).json({ error: 'No se pudo armar la lista' })
@@ -1608,57 +1654,73 @@ app.post('/api/admin/repescar', requireAuth(['admin']), async (_req, res) => {
 // firmado, no guardado en memoria. El "code" de Chytapay sirve una sola vez: repetir la vuelta no conecta dos veces.
 const HORAS_ENLACE = 72
 const firmaState = cuerpo => createHmac('sha256', QR_SECRET).update('chytapay-state:' + cuerpo).digest('base64url').slice(0, 32)
-function nuevoState() {
-  const cuerpo = Buffer.from(JSON.stringify({ exp: Date.now() + HORAS_ENLACE * 3600000, n: randomBytes(9).toString('base64url') })).toString('base64url')
+// El enlace dice para cuál de las cuentas es (1 o 2): va firmado adentro del state.
+function nuevoState(cuenta = 1) {
+  const cuerpo = Buffer.from(JSON.stringify({ exp: Date.now() + HORAS_ENLACE * 3600000, n: randomBytes(9).toString('base64url'), ...(cuenta !== 1 ? { c: cuenta } : {}) })).toString('base64url')
   return `${cuerpo}.${firmaState(cuerpo)}`
 }
+// Devuelve lo que lleva adentro (con la cuenta) si la firma es buena y no venció; si no, null.
 function stateVigente(state) {
   const [cuerpo, firma] = String(state || '').split('.')
-  if (!cuerpo || !firma) return false
+  if (!cuerpo || !firma) return null
   const a = Buffer.from(firma), b = Buffer.from(firmaState(cuerpo))
-  if (a.length !== b.length || !timingSafeEqual(a, b)) return false
-  try { return JSON.parse(Buffer.from(cuerpo, 'base64url').toString()).exp > Date.now() } catch { return false }
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null
+  try { const d = JSON.parse(Buffer.from(cuerpo, 'base64url').toString()); return d.exp > Date.now() ? { cuenta: d.c === 2 ? 2 : 1 } : null } catch { return null }
 }
+const datosVinculo = v => ({ cuenta: v.id, nombre: v.nombre, fantasia: v.fantasia, cuit: v.cuit, email: v.email, conectadoEn: v.conectadoEn })
 app.get('/api/admin/chytapay', requireAuth(['admin']), async (_req, res) => {
   try {
-    const v = await vinculoActual()
+    const todas = await vinculos()
+    const v = todas.find(x => x.id === 1)
+    // Con dos cuentas, lo cobrado en cada una (todas las fechas) y cómo se reparten las compras.
+    let cobrado = null
+    if (DOS_CUENTAS) {
+      const filas = await Orden.findAll({ where: { estado: 'pagada', metodo: 'chytapay' }, raw: true, group: ['cuenta'],
+        attributes: ['cuenta', [fn('SUM', col('cantidad')), 'entradas'], [fn('SUM', col('total')), 'cobrado']] })
+      cobrado = [1, 2].map(c => filas.filter(f => (Number(f.cuenta) || 1) === c).reduce((a, f) => ({ cuenta: c, entradas: a.entradas + Number(f.entradas || 0), cobrado: a.cobrado + Number(f.cobrado || 0) }), { cuenta: c, entradas: 0, cobrado: 0 }))
+    }
     res.json({ configurado: chytapayConfigurado(), produccion: chytapayEsProduccion(), sede: sedeConfigurada() || null,
-      vinculo: v ? { nombre: v.nombre, fantasia: v.fantasia, cuit: v.cuit, email: v.email, conectadoEn: v.conectadoEn } : null })
+      vinculo: v ? datosVinculo(v) : null, dosCuentas: DOS_CUENTAS || null, cuentas: todas.map(datosVinculo), cobrado })
   } catch (e) {
     res.status(500).json({ error: 'No se pudo consultar la conexión' })
   }
 })
-app.post('/api/admin/chytapay/conectar', requireAuth(['admin']), (_req, res) => {
+app.post('/api/admin/chytapay/conectar', requireAuth(['admin']), (req, res) => {
   if (!process.env.CHYTAPAY_CLIENT_ID || !process.env.CHYTAPAY_CLIENT_SECRET) return res.status(400).json({ error: 'Faltan CHYTAPAY_CLIENT_ID y CHYTAPAY_CLIENT_SECRET en el servidor' })
-  res.json({ url: urlAutorizar(nuevoState()), horas: HORAS_ENLACE })
+  const cuenta = Number(req.body?.cuenta) === 2 ? 2 : 1
+  if (cuenta === 2 && !DOS_CUENTAS) return res.status(400).json({ error: 'Esta gala cobra en una sola cuenta' })
+  res.json({ url: urlAutorizar(nuevoState(cuenta)), horas: HORAS_ENLACE, cuenta })
 })
 app.get('/chytapay/vuelta', rateLimit({ windowMs: 60000, max: 20 }), async (req, res) => {
   const state = String(req.query.state || ''), code = String(req.query.code || '')
-  if (!stateVigente(state)) return res.redirect('/admin?chytapay=vencido')
+  const datos = stateVigente(state)
+  if (!datos) return res.redirect('/admin?chytapay=vencido')
   if (!code) return res.redirect('/admin?chytapay=cancelado')
+  const cual = DOS_CUENTAS ? `&cuenta=${datos.cuenta}` : ''
   try {
     const tokens = await canjearCode(code)
-    const v = await guardarVinculo(tokens)
-    console.log(`🔗 Chytapay conectado: ${v.nombre} (${v.cuit})`)
+    const v = await guardarVinculo(tokens, datos.cuenta)
+    console.log(`🔗 Chytapay conectado${DOS_CUENTAS ? ` (cuenta ${datos.cuenta})` : ''}: ${v.nombre} (${v.cuit})`)
     // La cuenta queda conectada aunque falle la sede: se reintenta desde Herramientas.
     let sede = ''
     if (sedeConfigurada()) {
       try { await asignarSede(tokens.idToken); sede = '&sede=ok'; console.log(`🏠 Cuenta asignada a la sede "${sedeConfigurada()}"`) }
       catch (e) { sede = '&sede=error'; console.error('❌ Sede de Chytapay:', e?.message || e) }
     }
-    res.redirect('/admin?chytapay=ok' + sede)
+    res.redirect('/admin?chytapay=ok' + cual + sede)
   } catch (e) {
     console.error('❌ Error conectando Chytapay:', e?.message || e)
-    res.redirect('/admin?chytapay=error')
+    res.redirect(`/admin?chytapay=${e?.mismaCuenta ? 'misma' : 'error'}${cual}`)
   }
 })
-// Reasignar la cuenta conectada a la sede de esta gala (si la sede se creó después de conectar).
+// Reasignar las cuentas conectadas a la sede de esta gala (si la sede se creó después de conectar).
 app.post('/api/admin/chytapay/sede', requireAuth(['admin']), async (_req, res) => {
   try {
     if (!sedeConfigurada()) return res.status(400).json({ error: 'Falta CHYTAPAY_SEDE en el servidor (la key de la sede de esta gala)' })
-    if (!(await vinculoActual())) return res.status(400).json({ error: 'Primero conectá la cuenta de Chytapay de la academia' })
-    await asignarSede()
-    res.json({ ok: true, sede: sedeConfigurada() })
+    const todas = await vinculos()
+    if (!todas.length) return res.status(400).json({ error: 'Primero conectá la cuenta de Chytapay de la academia' })
+    for (const v of todas) await asignarSede(null, v.id)
+    res.json({ ok: true, sede: sedeConfigurada(), cuentas: todas.length })
   } catch (e) {
     console.error('❌ Sede de Chytapay:', e?.message || e)
     res.status(500).json({ error: e?.message || 'No se pudo asignar la sede' })
@@ -1889,6 +1951,7 @@ app.get('/api/config', async (_req, res) => {
 app.get('/api/admin/config', requireAuth(['admin', 'control', 'venta', 'organizador']), (req, res) => {
   res.json({ cargoPuntoPct: CARGO_PUNTO_PCT, actual: eventoActual()?.id || null, sandbox: !chytapayEsProduccion(), precioIncluyeCargo: SITIO.precioIncluyeCargo, modo: SITIO.modo,
     sala: SITIO.sala || null, cortesias: veCortesias(req),   // si este usuario emite y ve las cortesías
+    dosCuentas: Boolean(DOS_CUENTAS),
     // unidadPunto: lo que cobra la boletería por entrada hoy (mismo cálculo que el servidor).
     eventos: [...EVENTOS.values()].map(e => ({ id: e.id, nombre: e.nombre, fecha: e.fecha, cuando: cuandoDe(e), pasado: !noPaso(e), ...(SALA ? { numerada: usaSala(e) } : {}),
       tipos: e.tipos.map(t => ({ ...t, unidadPunto: finalDe(precioVigente(t), CARGO_PUNTO_PCT) })) })) })
@@ -1907,7 +1970,7 @@ app.get('/health', (_req, res) => res.send(`Backend ${SITIO.nombre} ✅`))
 app.listen(PORT, () => {
   console.log(`🚀 ${SITIO.nombre} (tema ${TEMA}): puerto ${PORT}`)
   if (!chytapayConfigurado()) console.warn('⚠️ Faltan datos de Chytapay (CHYTAPAY_*): la venta online queda cerrada')
-  console.log(`💳 Chytapay [${chytapayEsProduccion() ? 'PRODUCCIÓN' : 'sandbox'}] · cargo ${CARGO_PCT}% online, ${CARGO_PUNTO_PCT}% en puntos · reserva ${RESERVA_MINUTOS} min${SALA ? ` · butacas apartadas ${APARTAR_MINUTOS} min al tocarlas · numeradas: ${FUNCIONES_NUMERADAS ? [...FUNCIONES_NUMERADAS].join(', ') || 'ninguna' : 'todas'}` : ''} · venta ${VENTA_ABIERTA ? 'ABIERTA' : 'cerrada'}`)
+  console.log(`💳 Chytapay [${chytapayEsProduccion() ? 'PRODUCCIÓN' : 'sandbox'}] · cargo ${CARGO_PCT}% online, ${CARGO_PUNTO_PCT}% en puntos · reserva ${RESERVA_MINUTOS} min${SALA ? ` · butacas apartadas ${APARTAR_MINUTOS} min al tocarlas · numeradas: ${FUNCIONES_NUMERADAS ? [...FUNCIONES_NUMERADAS].join(', ') || 'ninguna' : 'todas'}` : ''} ${DOS_CUENTAS ? ` · dos cuentas de Chytapay (${DOS_CUENTAS.reparto === 'primeras' ? `las primeras ${DOS_CUENTAS.entradas} entradas a la 1` : 'parejas'})` : ''} · venta ${VENTA_ABIERTA ? 'ABIERTA' : 'cerrada'}`)
 })
 
 // ═══════════════════════════════════════════════════════════════

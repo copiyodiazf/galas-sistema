@@ -450,7 +450,33 @@ Un servicio de Render por gala, todos del mismo código (en la cuenta de eventos
   - Falta (José, en el Portal de Chytapay): sede `epa` con `https://show-epa.onrender.com/api/webhooks/chytapay`, la
     redirect_uri `https://show-epa.onrender.com/chytapay/vuelta`, Dominios autorizados (vacío o todas las galas) y
     revisar la Distribución. Después, Panel → Herramientas → "Generar enlace" para la escuela y `VENTA_ABIERTA=true`.
-  - La regla de las **dos cuentas** de Chytapay de la escuela NO está armada: todo va a la cuenta que conecte.
+  - La escuela cobra en **dos cuentas** de Chytapay (José, 30/11/2026): ver "Dos cuentas de Chytapay". Se generan dos
+    enlaces (cuenta 1 y cuenta 2) y cada uno lo abre la escuela con el usuario de esa cuenta.
+
+## Dos cuentas de Chytapay (EPA, 30/11/2026)
+Chytapay no divide un cobro entre dos comercios: **cada compra online se cobra entera en una de las dos cuentas** y el
+sistema elige cuál. Sin `dosCuentas` en la ficha, todo sigue con una sola cuenta (Rítmica, El Quinto Elemento, Oli).
+- **Ficha:** `"dosCuentas": { "reparto": "parejo" }` → cada compra va a la cuenta que lleva menos plata (pagadas + las
+  que se están pagando, así en una apertura con muchas compras a la vez se van alternando). La otra opción:
+  `{ "reparto": "primeras", "entradas": 500 }` → las primeras 500 entradas a la cuenta 1 y las demás a la 2.
+  En Render, `REPARTO_CUENTAS` (`parejo`, `primeras:500` o `no`) lo cambia sin tocar la ficha (con un reinicio).
+- **Conectar:** Panel → Herramientas muestra las dos cuentas, cada una con su botón "Generar enlace (cuenta N)". El
+  enlace lleva firmada la cuenta. La misma cuenta de Chytapay no puede quedar en los dos lugares (vuelve con
+  `chytapay=misma`). Las dos se asignan a la sede de la gala. Con una sola conectada, todo va a esa.
+- **Cada compra** guarda su cuenta (`ordenes.cuenta`); la consulta del cobro (página de resultado, repesca, liberar)
+  se hace con el acceso de ESA cuenta (`cobroPagado(id, total, cuenta)`; un comercio no ve los cobros del otro). Los
+  avisos de pago no dicen el comercio, pero sí el número de compra: no hace falta. Los de plata sin asignar traen
+  `merchantUserId`: el panel dice a qué cuenta entró (`sin_imputar.cuenta`), que es donde la escuela la asigna.
+- **Respaldo:** si la cuenta elegida no tiene acceso (la desvincularon, no renueva el token) la compra se cobra en la
+  otra y queda en el registro ("Cuenta N de Chytapay sin acceso"). Solo si el pedido no llegó a Chytapay: si llegó y
+  falló, no se prueba en la otra (podría quedar un cobro en cada una).
+- **Panel:** Resumen → "Por cuenta de Chytapay" (compras, entradas, cobrado y para el organizador de cada una, para
+  cruzar con sus movimientos); columna Cuenta en Operaciones y en la planilla; lo cobrado en cada una en Herramientas.
+- **Comisión:** cada comercio se queda con la comisión que ofrecía la integración al conectarse (docs de Chytapay):
+  revisar la Distribución ANTES de que conecten las dos.
+- **Prueba:** `node herramientas/prueba-dos-cuentas.mjs` (31): levanta sola un Chytapay de imitación con dos comercios
+  y el servidor con el tema epa sobre la base local `gala_dos` (la borra al empezar). Conexión, reparto parejo y
+  primeras, consulta con la cuenta correcta, avisos, panel, respaldo y una sola cuenta como siempre.
 
 ## Pendiente
 - Santiago Rítmica: **numeración confirmada** (José, 17/11/2026: "mirando hacia el escenario las butacas ascienden de

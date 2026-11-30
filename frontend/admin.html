@@ -135,6 +135,11 @@ textarea{width:100%;font:600 15px var(--f-texto);color:#1d1830;background:#fffaf
       <div class="noches" id="r-tipos" style="margin-top:10px;"></div>
       <div class="cifras" id="r-cifras"></div>
       <p class="ayuda" id="r-cobro" style="margin-top:12px;"></p>
+      <div id="r-caja-cuentas" hidden>
+        <h3 class="paso" style="margin-top:22px;">Por cuenta de Chytapay</h3>
+        <p class="ayuda">Cada compra online se cobra entera en una de las dos cuentas: con esta tabla se cruza con los movimientos de cada una.</p>
+        <div class="tabla"><table><thead><tr><th>Cuenta</th><th class="n">Compras</th><th class="n">Entradas</th><th class="n">Cobrado</th><th class="n col-org">Para el organizador</th></tr></thead><tbody id="r-cuentas"></tbody></table></div>
+      </div>
       <!-- Todo se cobra por transferencia (Chytapay): no hay desglose por medio de pago. Sí por etapa de precio y por día. -->
       <h3 class="paso" style="margin-top:22px;">Por etapa de precio</h3>
       <div class="tabla"><table><thead><tr><th>Etapa</th><th class="n">Precio</th><th class="n">Entradas</th><th class="n">Cobrado</th><th class="n col-org">Para el organizador</th></tr></thead><tbody id="r-precios"></tbody></table></div>
@@ -481,8 +486,11 @@ async function cargarResumen() {
       ...(d.sinImputar ? [[d.sinImputar, 'Transferencias sin asignar: ver', 'alerta', "abrir('herramientas')"]] : []),
     ].map(cifra).join('');
     $('#r-cobro').textContent = d.cobrado
-      ? `Todo se cobra por transferencia a la cuenta de Chytapay del organizador. De lo cobrado (${pesos(d.cobrado)}), ${pesos(d.cargo)} son el servicio de la plataforma, que Chytapay separa solo en cada pago.`
+      ? `Todo se cobra por transferencia a ${d.porCuenta ? 'las dos cuentas' : 'la cuenta'} de Chytapay del organizador. De lo cobrado (${pesos(d.cobrado)}), ${pesos(d.cargo)} son el servicio de la plataforma, que Chytapay separa solo en cada pago.`
       : '';
+    $('#r-caja-cuentas').hidden = !d.porCuenta;
+    $('#r-cuentas').innerHTML = (d.porCuenta || []).map(c => `<tr><td>Cuenta ${c.cuenta}${c.nombre ? ` · ${esc(c.nombre)}` : ''}</td><td class="n">${c.compras}</td><td class="n">${c.entradas}</td>
+      <td class="n">${pesos(c.cobrado)}</td><td class="n">${pesos(c.paraOrganizador)}</td></tr>`).join('');
     $('#r-precios').innerHTML = d.porPrecio.map(p => `<tr><td>${esc(p.nombre || '—')}</td><td class="n">${pesos(p.precio)}</td><td class="n">${p.entradas}</td><td class="n">${pesos(p.cobrado)}</td><td class="n">${pesos(p.paraOrganizador)}</td></tr>`).join('')
       || '<tr><td colspan="5" class="ayuda">Todavía no hay ventas para esta fecha.</td></tr>';
     const maxDia = Math.max(1, ...d.porDia.map(x => x.entradas));
@@ -503,16 +511,16 @@ function pintarVentas(lista, titulo) {
   window._lista = lista;
   // Columnas que solo sirven con varias fechas o varios tipos de entrada; "Pagó desde" = quién transfirió (Chytapay).
   const variasFechas = (CFG?.eventos.length || 0) > 1, variosTipos = new Set(lista.map(o => o.tipoNombre)).size > 1;
-  const conButacas = lista.some(o => o.butacas);
+  const conButacas = lista.some(o => o.butacas), conCuenta = Boolean(CFG?.dosCuentas);
   $('#v-cabeza').innerHTML = `<tr><th>Compra</th>${variasFechas ? '<th>Fecha</th>' : ''}${variosTipos ? '<th>Entrada</th>' : ''}<th>Nombre</th><th>DNI</th>
-    <th class="n">Cant.</th>${conButacas ? '<th>Butacas</th>' : ''}<th class="n">Total</th><th>Pagó desde</th><th>Estado</th><th>Ingresó</th></tr>`;
+    <th class="n">Cant.</th>${conButacas ? '<th>Butacas</th>' : ''}<th class="n">Total</th><th>Pagó desde</th>${conCuenta ? '<th>Cuenta</th>' : ''}<th>Estado</th><th>Ingresó</th></tr>`;
   $('#v-filas').innerHTML = lista.map((o, i) => {
     const e = estadoDe(o), [txt, clase] = ESTADOS[e];
     const desde = o.metodo === 'punto' ? 'punto: ' + o.vendedor : o.metodo === 'cortesia' ? '—' : (o.pagador || (e === 'pagada' ? 'transferencia' : '—'));
     return `<tr class="click" onclick="verOrden(${i})"><td>${fecha(e === 'pagada' ? o.fecha : o.creada || o.fecha)}</td>${variasFechas ? `<td>${fCorta(o.eventoFecha)}</td>` : ''}${variosTipos ? `<td>${etq(o.tipoNombre)}</td>` : ''}
-      <td>${esc(o.nombre)}</td><td>${esc(o.dni || '')}</td><td class="n">${o.cantidad}</td>${conButacas ? `<td>${esc(o.butacas || '')}</td>` : ''}<td class="n">${pesos(o.total)}</td><td>${esc(desde)}</td>
+      <td>${esc(o.nombre)}</td><td>${esc(o.dni || '')}</td><td class="n">${o.cantidad}</td>${conButacas ? `<td>${esc(o.butacas || '')}</td>` : ''}<td class="n">${pesos(o.total)}</td><td>${esc(desde)}</td>${conCuenta ? `<td>${o.cuenta || '—'}</td>` : ''}
       <td><span class="etq ${clase}">${txt}</span></td><td>${['pagada', 'cortesia'].includes(e) ? `${o.ingresadas}/${o.cantidad}` : ''}</td></tr>`;
-  }).join('') || '<tr><td colspan="10" class="ayuda">Sin resultados.</td></tr>';
+  }).join('') || '<tr><td colspan="11" class="ayuda">Sin resultados.</td></tr>';
 }
 // Operaciones de la fecha elegida, filtradas por estado (con la cantidad de cada uno en los botones).
 let FILTRO = 'pagada';
@@ -845,36 +853,52 @@ function tocarPunto(id) {
 }
 
 // ── Herramientas ──
+const conectadaTxt = v => `<b>${esc(v.nombre || v.fantasia)}</b> (CUIT ${esc(v.cuit)}) desde el ${new Date(v.conectadoEn).toLocaleDateString('es-AR')}`;
 async function estadoChytapay() {
   try {
     const d = await api('/api/admin/chytapay');
-    const v = d.vinculo;
-    $('#cy-estado').innerHTML = (d.produccion ? '<b>Producción</b>' : '<b>Modo prueba (sandbox)</b>') + ' · '
-      + (v ? `Conectada la cuenta de <b>${esc(v.nombre || v.fantasia)}</b> (CUIT ${esc(v.cuit)}) desde el ${new Date(v.conectadoEn).toLocaleDateString('es-AR')}.`
-           : '<span class="err-msg">Todavía no hay una cuenta del organizador conectada: sin eso no se puede cobrar online.</span>')
-      + (d.configurado ? '' : '<br><span class="err-msg">Faltan los datos de Chytapay en el servidor (CHYTAPAY_*).</span>')
-      + (d.sede ? `<br>Sede de esta gala en Chytapay: <b>${esc(d.sede)}</b>${v ? ' · <a href="#" onclick="asignarSede();return false;">volver a asignar la cuenta a esta sede</a>' : ''}` : '');
+    const v = d.vinculo, modo = (d.produccion ? '<b>Producción</b>' : '<b>Modo prueba (sandbox)</b>') + ' · ';
+    const pie = (d.configurado ? '' : '<br><span class="err-msg">Faltan los datos de Chytapay en el servidor (CHYTAPAY_*).</span>')
+      + (d.sede ? `<br>Sede de esta gala en Chytapay: <b>${esc(d.sede)}</b>${d.cuentas.length ? ` · <a href="#" onclick="asignarSede();return false;">volver a asignar ${d.cuentas.length > 1 ? 'las cuentas' : 'la cuenta'} a esta sede</a>` : ''}` : '');
+    if (d.dosCuentas) {
+      // Dos cuentas (EPA): cada compra se cobra entera en una; el reparto lo dice la ficha.
+      const reparto = d.dosCuentas.reparto === 'primeras' ? `las primeras ${d.dosCuentas.entradas.toLocaleString('es-AR')} entradas se cobran en la cuenta 1 y las demás en la 2`
+        : 'cada compra va a la cuenta que lleva menos cobrado, así quedan parejas';
+      $('#cy-boton').hidden = true;
+      $('#cy-estado').innerHTML = modo + `Esta gala cobra en <b>dos cuentas</b>: ${reparto}. Con una sola conectada, todo va a esa.`
+        + [1, 2].map(n => {
+          const c = d.cuentas.find(x => x.cuenta === n), plata = d.cobrado?.find(x => x.cuenta === n);
+          return `<div class="fila" style="margin-top:10px;align-items:center;justify-content:space-between;gap:10px;"><span><b>Cuenta ${n}:</b> `
+            + (c ? `${conectadaTxt(c)}${plata?.cobrado ? ` · cobrado ${pesos(plata.cobrado)} (${plata.entradas} entradas)` : ''}` : '<span class="err-msg">sin conectar</span>')
+            + `</span><button class="chico${c ? '' : ' oro'}" onclick="conectarChytapay(${n})">${c ? 'Volver a conectar' : 'Generar enlace'} (cuenta ${n})</button></div>`;
+        }).join('') + pie;
+      return;
+    }
+    $('#cy-estado').innerHTML = modo
+      + (v ? `Conectada la cuenta de ${conectadaTxt(v)}.`
+           : '<span class="err-msg">Todavía no hay una cuenta del organizador conectada: sin eso no se puede cobrar online.</span>') + pie;
     $('#cy-boton').textContent = v ? 'Volver a conectar (otra cuenta o renovar)' : 'Generar enlace para conectar la cuenta del organizador';
   } catch (x) { $('#cy-estado').textContent = x.message; }
 }
-async function conectarChytapay() {
+async function conectarChytapay(cuenta) {
   try {
-    const d = await api('/api/admin/chytapay/conectar', { method: 'POST' });
-    $('#cy-enlace').innerHTML = `<p class="ayuda" style="margin-top:10px;">Mandáselo al organizador por WhatsApp (o abrilo con él al lado). Entra con <b>su</b> usuario de Chytapay, ve la comisión y autoriza. Sirve durante ${d.horas / 24} días, aunque se actualice el sistema.</p>
+    const d = await api('/api/admin/chytapay/conectar', { method: 'POST', body: JSON.stringify({ cuenta: cuenta || 1 }) });
+    $('#cy-enlace').innerHTML = `<p class="ayuda" style="margin-top:10px;">${cuenta ? `Enlace para la <b>cuenta ${d.cuenta}</b>. ` : ''}Mandáselo al organizador por WhatsApp (o abrilo con él al lado). Entra con <b>su</b> usuario de Chytapay${cuenta ? ' (el de esa cuenta)' : ''}, ve la comisión y autoriza. Sirve durante ${d.horas / 24} días, aunque se actualice el sistema.</p>
       <div class="enlace" id="cy-url">${esc(d.url)}</div>
       <div class="fila" style="margin-top:8px;"><button class="chico" onclick="navigator.clipboard.writeText(document.getElementById('cy-url').textContent).then(()=>this.textContent='Copiado')">Copiar enlace</button>
       <a class="chico oro" href="${esc(d.url)}">Abrirlo acá</a></div>`;
   } catch (x) { $('#cy-enlace').innerHTML = `<p class="err-msg">${esc(x.message)}</p>`; }
 }
 async function asignarSede() {
-  try { const d = await api('/api/admin/chytapay/sede', { method: 'POST' }); alert(`Listo: la cuenta quedó en la sede "${d.sede}".`); }
+  try { const d = await api('/api/admin/chytapay/sede', { method: 'POST' }); alert(`Listo: ${d.cuentas > 1 ? 'las cuentas quedaron' : 'la cuenta quedó'} en la sede "${d.sede}".`); }
   catch (x) { alert(x.message); }
 }
 function avisoChytapay() {
-  const q = new URLSearchParams(location.search), r = q.get('chytapay'), sede = q.get('sede');
+  const q = new URLSearchParams(location.search), r = q.get('chytapay'), sede = q.get('sede'), cual = q.get('cuenta') ? ` ${q.get('cuenta')}` : '';
   if (!r) return;
   history.replaceState(null, '', '/admin');
-  let msg = { ok: 'Listo: la cuenta de Chytapay del organizador quedó conectada.', error: 'No se pudo conectar la cuenta de Chytapay. Probá de nuevo.',
+  let msg = { ok: `Listo: la cuenta${cual} de Chytapay del organizador quedó conectada.`, error: `No se pudo conectar la cuenta${cual} de Chytapay. Probá de nuevo.`,
+    misma: `Esa cuenta de Chytapay ya está conectada como la otra cuenta de esta gala. Para la cuenta${cual} hay que entrar con el usuario de la OTRA cuenta.`,
     vencido: 'El enlace venció (dura 3 días). Generá uno nuevo.', cancelado: 'Se canceló la conexión con Chytapay.' }[r];
   if (msg && sede === 'error') msg += '\n\nOjo: no se pudo asignar a la sede de esta gala. Revisá que la sede exista en el Portal (Tenants) y tocá "volver a asignar".';
   if (msg) setTimeout(() => alert(msg), 300);
@@ -883,7 +907,7 @@ function avisoChytapay() {
 async function cargarSinImputar() {
   try {
     const d = await api('/api/admin/sin-imputar');
-    $('#si-filas').innerHTML = d.pagos.map(p => `<tr${p.resuelto ? ' style="opacity:.5"' : ''}><td>${fecha(p.fecha)}</td><td class="n">${pesos(p.monto)}</td><td>${esc(p.pagador || '—')}</td>
+    $('#si-filas').innerHTML = d.pagos.map(p => `<tr${p.resuelto ? ' style="opacity:.5"' : ''}><td>${fecha(p.fecha)}</td><td class="n">${pesos(p.monto)}</td><td>${esc(p.pagador || '—')}${p.cuenta ? `<br><small>entró a la cuenta ${p.cuenta}</small>` : ''}</td>
       <td>${esc(MOTIVO[p.motivo] || p.motivo)}${p.emitida && !p.resuelto ? '<br><small>Las entradas ya salieron solas (mismo DNI y monto). Asignala en Chytapay para que se registre: no se emite dos veces.</small>' : ''}</td><td>${p.orden ? esc(p.orden.slice(-8)) : '—'}</td>
       <td>${p.resuelto ? 'resuelto' : ES_ADMIN() ? `<button class="chico" onclick="resolver(${p.id})">Marcar resuelto</button>` : ''}</td></tr>`).join('')
       || '<tr><td colspan="6" class="ayuda">No hay transferencias sin asignar.</td></tr>';

@@ -1,7 +1,8 @@
 import { DataTypes } from 'sequelize'
 import { sequelize } from '../database.js'
 
-// La cuenta de Chytapay de la academia, conectada por OAuth. Una sola fila (id 1) por sistema.
+// La cuenta de Chytapay de la academia, conectada por OAuth. Una fila por cuenta: id 1 y, en las galas con dos
+// cuentas (`dosCuentas` en sitio.json), id 2.
 // El refreshToken va cifrado (ver chytapay.js): sin la clave del servidor no sirve.
 const Vinculo = sequelize.define('Vinculo', {
   id:             { type: DataTypes.INTEGER, primaryKey: true },

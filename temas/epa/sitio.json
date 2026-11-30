@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Show de Fin de Año 2026 de EPA · Escuela de Patín Artístico (Villa Carlos Paz, Córdoba): \"Sé la princesa que quieras ser\", domingo 13/12 en el Estadio Arena. Armado el 21/11/2026 con los flyers, 7 videos del show 2025 y la patinadora animada que mandó la escuela por WhatsApp (el Instagram no se pudo bajar). 30/11/2026, José: entrada a $10.000 más el 10 % de servicio encima ($1.000, desglosado en pesos; CARGO_PCT=10, Distribución de Chytapay 8,11 % como Rítmica), una sola función a las 20 h, general (sin butacas, sin tope: cupo 100000 como El Quinto Elemento), y a producción. El WhatsApp de consultas es el de José (el mismo de las otras galas) hasta que la escuela pase el suyo. FALTAN de la escuela: la regla de las dos cuentas de Chytapay (no está armada: todo va a la cuenta que conecte la escuela), la apertura de puertas y la dirección exacta. Entre 800 y 1000 entradas el año pasado. La hora (20:00) sale del cronograma del 27/11.",
+  "_ayuda": "Show de Fin de Año 2026 de EPA · Escuela de Patín Artístico (Villa Carlos Paz, Córdoba): \"Sé la princesa que quieras ser\", domingo 13/12 en el Estadio Arena. Armado el 21/11/2026 con los flyers, 7 videos del show 2025 y la patinadora animada que mandó la escuela por WhatsApp (el Instagram no se pudo bajar). 30/11/2026, José: entrada a $10.000 más el 10 % de servicio encima ($1.000, desglosado en pesos; CARGO_PCT=10, Distribución de Chytapay 8,11 % como Rítmica), una sola función a las 20 h, general (sin butacas, sin tope: cupo 100000 como El Quinto Elemento), y a producción. El WhatsApp de consultas es el de José (el mismo de las otras galas) hasta que la escuela pase el suyo. Dos cuentas de Chytapay: ver dosCuentas (reparto parejo hasta que la escuela diga otra cosa). FALTAN de la escuela: la apertura de puertas y la dirección exacta. Entre 800 y 1000 entradas el año pasado. La hora (20:00) sale del cronograma del 27/11.",
   "nombre": "Sé la Princesa · Show EPA 2026",
   "lema": "Escuela de Patín Artístico",
   "organiza": "EPA · Escuela de Patín Artístico",
@@ -8,6 +8,10 @@
   "ciudad": "Villa Carlos Paz",
   "instagram": "epa_escuela_de_patin_artistico",
   "desgloseServicio": true,
+  "dosCuentas": {
+    "_ayuda": "José, 30/11/2026: la escuela cobra en DOS cuentas de Chytapay. Cada compra online se cobra entera en una (Chytapay no divide un cobro). \"parejo\" = va a la que lleva menos plata (pagadas + las que se están pagando), así quedan parejas. La otra opción: { \"reparto\": \"primeras\", \"entradas\": 500 } = las primeras 500 entradas a la cuenta 1 y las demás a la 2. Con una sola conectada, todo va a esa. En Render, REPARTO_CUENTAS lo cambia sin tocar esto (parejo, primeras:500 o no).",
+    "reparto": "parejo"
+  },
   "ayudaWhatsapp": "5493854414082",
   "mail": {
     "_ayuda": "Colores del mail de las entradas: los del logo oficial (azul francia, rosa y el dorado de las estrellitas) sobre la noche azul de la página.",

@@ -25,6 +25,9 @@ const Orden = sequelize.define('Orden', {
   // 'abandonada' = venció sin pagar; si después entra el pago (la academia lo imputa a mano), se emite igual.
   estado:    { type: DataTypes.ENUM('pendiente', 'pagada', 'reversada', 'abandonada'), defaultValue: 'pendiente' },
   paymentId: { type: DataTypes.STRING, allowNull: true },    // paymentRequestId de Chytapay
+  // En qué cuenta de Chytapay se creó el cobro (1 o 2), solo en las galas con dos cuentas (EPA, 30/11/2026).
+  // Vacío = la cuenta 1: las consultas del cobro se hacen con el acceso de esa cuenta.
+  cuenta:    { type: DataTypes.INTEGER, allowNull: true },
   medioPago: { type: DataTypes.STRING, allowNull: true },
   pagador:   { type: DataTypes.STRING, allowNull: true },    // titular de la cuenta que transfirió (lo informa Chytapay)
   pagadaEn:  { type: DataTypes.DATE, allowNull: true },

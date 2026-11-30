@@ -15,6 +15,7 @@ const SinImputar = sequelize.define('SinImputar', {
   fecha:       { type: DataTypes.DATE, allowNull: true },
   resuelto:    { type: DataTypes.BOOLEAN, defaultValue: false },
   emitida:     { type: DataTypes.BOOLEAN, defaultValue: false },  // llegó tarde pero era inequívoca: las entradas ya salieron
+  cuenta:      { type: DataTypes.INTEGER, allowNull: true },  // con dos cuentas: a cuál entró (el aviso trae merchantUserId)
 }, {
   tableName: 'sin_imputar',
   timestamps: true,
