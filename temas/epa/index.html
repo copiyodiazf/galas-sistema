@@ -527,6 +527,41 @@ footer a{color:#fff;}
 @media (min-width:900px){ .barra{left:auto;right:24px;width:440px;} }
 .pausa{position:fixed;right:12px;top:max(12px,env(safe-area-inset-top));z-index:31;border:1.5px solid var(--borde-vidrio);background:rgba(5,14,69,.6);color:#fff;
   font:800 11px var(--f);padding:7px 11px;border-radius:999px;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
+/* ═════ La canción del show (30/11/2026): arranca sola con el PRIMER TOQUE en cualquier parte de la página (antes
+   ningún navegador deja sonar nada: ni Chrome ni Safari ni los celulares). Queda un botón chiquito abajo a la
+   izquierda para pausarla o volver a ponerla: si suena sola, tiene que haber cómo pararla ═════ */
+.musica{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:31;display:flex;align-items:center;gap:10px;
+  transition:translate .4s var(--curva);}
+.musica.sobre-barra{translate:0 -76px;}
+@media (min-width:900px){ .musica.sobre-barra{translate:0 0;} }
+.musica-boton{position:relative;flex:none;width:56px;height:56px;border-radius:50%;border:0;padding:0;cursor:pointer;color:#fff;
+  background:radial-gradient(circle at 35% 30%,#ff8cc6,var(--rosa) 55%,#c4237a);box-shadow:0 0 0 4px rgba(5,14,69,.75),0 12px 28px -8px rgba(255,79,163,.8);
+  display:grid;place-items:center;transition:transform .25s var(--curva);}
+.musica-boton:hover{transform:scale(1.06);}
+.musica-boton:focus-visible{outline:3px solid #fff;outline-offset:4px;}
+.musica-boton svg.nota{width:24px;height:24px;}
+/* El avance de la canción, en un aro alrededor del botón */
+.musica-aro{position:absolute;inset:-6px;width:68px;height:68px;rotate:-90deg;pointer-events:none;}
+.musica-aro circle{fill:none;stroke-width:3;}
+.musica-aro .pista{stroke:rgba(255,255,255,.18);}
+.musica-aro .avance{stroke:var(--oro);stroke-linecap:round;stroke-dasharray:201;stroke-dashoffset:201;transition:stroke-dashoffset .4s linear;}
+/* Sonando: barritas que suben y bajan en lugar de la nota */
+.barras{display:none;gap:3px;align-items:flex-end;height:20px;}
+.barras i{width:4px;border-radius:2px;background:#fff;height:30%;animation:ecualizar .9s ease-in-out infinite;}
+.barras i:nth-child(2){animation-delay:-.3s;} .barras i:nth-child(3){animation-delay:-.6s;} .barras i:nth-child(4){animation-delay:-.15s;}
+@keyframes ecualizar{50%{height:100%;}}
+.musica.sonando .barras{display:flex;} .musica.sonando svg.nota{display:none;}
+.musica.cargando .musica-boton{animation:latir-musica 1s ease-in-out infinite;}
+@keyframes latir-musica{50%{box-shadow:0 0 0 4px rgba(5,14,69,.75),0 0 30px rgba(255,79,163,1);}}
+/* El cartelito: al entrar invita, y mientras suena dice qué suena */
+.musica-texto{padding:8px 14px;border-radius:999px;background:rgba(5,14,69,.86);border:1.5px solid rgba(255,255,255,.18);color:#fff;
+  font:800 12.5px/1.25 var(--f);white-space:nowrap;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 24px -12px rgba(0,0,0,.7);
+  transition:opacity .4s var(--curva),translate .4s var(--curva);}
+.musica-texto small{display:block;font-weight:700;font-size:11px;color:var(--rosa-claro);}
+.musica.callada .musica-texto{opacity:0;translate:-8px 0;pointer-events:none;}
+@media (hover:hover){ .musica:hover .musica-texto{opacity:1;translate:0 0;} }
+body.quieto .musica-boton,body.quieto .musica.cargando .musica-boton{animation:none;}
+
 [popover]{margin:auto;border:0;border-radius:22px;padding:22px;max-width:min(92vw,440px);background:#fff;color:var(--noche);box-shadow:0 30px 80px -20px rgba(0,0,0,.7);}
 [popover]::backdrop{background:rgba(5,14,69,.7);backdrop-filter:blur(3px);}
 .cerrar{display:block;margin:14px auto 0;border:0;border-radius:999px;padding:10px 22px;font:800 15px var(--f);background:var(--rosa);color:#fff;cursor:pointer;}
@@ -563,6 +598,17 @@ body.quieto .tramo .hora,body.quieto .tramo .tarjeta-crono,body.quieto .tramo .n
 </svg>
 <a class="saltar" href="#entradas">Ir a las entradas</a>
 <button class="pausa" id="pausa" type="button" aria-pressed="false">Pausar animaciones</button>
+
+<!-- La canción del show (la hicieron las profes): se baja recién al tocar el botón -->
+<div class="musica callada" id="musica">
+  <button class="musica-boton" id="musica-boton" type="button" aria-pressed="false" aria-label="Escuchar la canción del show">
+    <svg class="musica-aro" viewBox="0 0 68 68" aria-hidden="true"><circle class="pista" cx="34" cy="34" r="32"/><circle class="avance" id="musica-avance" cx="34" cy="34" r="32"/></svg>
+    <svg class="nota" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 18.5a3 3 0 1 1-2-2.83V5.4a1 1 0 0 1 .76-.97l10-2.5A1 1 0 0 1 19 2.9v12.6a3 3 0 1 1-2-2.83V6.28l-8 2v10.22z"/></svg>
+    <span class="barras" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  </button>
+  <span class="musica-texto" id="musica-texto" aria-hidden="true">La canción del show<small>Tocá para escucharla</small></span>
+  <audio id="cancion" preload="none" src="assets/audio/cancion-show.mp3?v=1"></audio>
+</div>
 
 <!-- 1) PORTADA -->
 <header class="pantalla portada" id="portada">
@@ -1512,6 +1558,67 @@ if (MOUSE && !QUIETO) {
     giro.style.transform = `rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg)`;
   });
   pl.addEventListener('pointerleave', () => { giro.style.transform = ''; });
+}
+
+// ───── La canción del show: arranca con el primer toque en la página (los navegadores no dejan sonar nada antes),
+// subiendo de a poco. El botón la pausa o la vuelve a poner, y el aro dorado muestra cuánto va. Si la persona la
+// pausa, no vuelve a arrancar sola; con el ahorro de datos prendido no arranca sola (son 6 MB).
+// En el celular, cuando aparece la barra de compra (abajo, a lo ancho), el botón sube para no taparla. ─────
+{
+  const caja = $('#musica'), boton = $('#musica-boton'), audio = $('#cancion'), avance = $('#musica-avance'), texto = $('#musica-texto');
+  const LARGO_ARO = 201;
+  let tapaTexto = null, laPauso = false;
+  const contar = (linea, chico, ms = 4000) => {
+    texto.innerHTML = `${linea}<small>${chico}</small>`;
+    caja.classList.remove('callada');
+    clearTimeout(tapaTexto);
+    tapaTexto = setTimeout(() => caja.classList.add('callada'), ms);
+  };
+  const ponerEstado = () => {
+    const suena = !audio.paused && !audio.ended;
+    caja.classList.toggle('sonando', suena);
+    boton.setAttribute('aria-pressed', String(suena));
+    boton.setAttribute('aria-label', suena ? 'Pausar la canción del show' : 'Escuchar la canción del show');
+  };
+  // Sube de a poco en un par de segundos (en el iPhone el volumen no se puede tocar: arranca normal)
+  const subir = () => {
+    try { audio.volume = 0.05; } catch {}
+    const t0 = performance.now();
+    const paso = () => { const f = Math.min(1, (performance.now() - t0) / 2500); try { audio.volume = 0.05 + 0.85 * f; } catch {} if (f < 1 && !audio.paused) requestAnimationFrame(paso); };
+    requestAnimationFrame(paso);
+  };
+  async function sonar() {
+    caja.classList.add('cargando');
+    try { await audio.play(); } catch { caja.classList.remove('cargando'); return false; }
+    subir();
+    contar('Sonando', 'Sé la princesa que quieras ser');
+    return true;
+  }
+  boton.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    if (audio.paused) { laPauso = false; if (!(await sonar())) contar('No se pudo reproducir', 'Probá de nuevo en un momento'); }
+    else { laPauso = true; audio.pause(); contar('En pausa', 'Tocá para volver a escucharla', 2500); }
+  });
+  // El primer toque en cualquier parte (un clic, un toque en el celular o una tecla) la pone
+  const AHORRO_DATOS = navigator.connection?.saveData === true;
+  const primerToque = () => {
+    ['click', 'keydown', 'touchend'].forEach((t) => document.removeEventListener(t, primerToque, true));
+    if (!laPauso && !AHORRO_DATOS && audio.paused) sonar();
+  };
+  ['click', 'keydown', 'touchend'].forEach((t) => document.addEventListener(t, primerToque, true));
+  audio.addEventListener('playing', () => { caja.classList.remove('cargando'); ponerEstado(); });
+  audio.addEventListener('pause', ponerEstado);
+  audio.addEventListener('ended', () => { ponerEstado(); avance.style.strokeDashoffset = LARGO_ARO; audio.currentTime = 0; });
+  audio.addEventListener('timeupdate', () => {
+    if (audio.duration) avance.style.strokeDashoffset = String(LARGO_ARO * (1 - audio.currentTime / audio.duration));
+  });
+  // Los controles del celular con la pantalla bloqueada: el nombre de la canción y la imagen del show
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: 'Sé la princesa que quieras ser', artist: 'EPA · Escuela de Patín Artístico',
+      album: 'Show de Fin de Año 2026', artwork: [{ src: 'assets/compartir.jpg', sizes: '1200x630', type: 'image/jpeg' }] });
+  }
+  // Arriba de la barra de compra cuando está a la vista
+  new MutationObserver(() => caja.classList.toggle('sobre-barra', $('#barra').classList.contains('visible'))).observe($('#barra'), { attributes: true, attributeFilter: ['class'] });
 }
 
 // ───── Pausar todo (WCAG 2.2.2) ─────
