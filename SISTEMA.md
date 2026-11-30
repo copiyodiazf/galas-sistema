@@ -433,7 +433,8 @@ Un servicio de Render por gala, todos del mismo código (en la cuenta de eventos
     la portada dice "Las entradas salen muy pronto").
 
 - **EPA · Show de Fin de Año** (tema `epa`, 30/11/2026, José: "pasemos a producción"): servicio `show-epa` →
-  **https://show-epa.onrender.com** (nombre libre al 30/11; falta crearlo).
+  **https://show-epa.onrender.com** (creado el 30/11/2026 con `crear-servicio-render.mjs`, id `srv-dc6sae9ksfps73feqd7g`,
+  misma configuración que Rítmica: Singapore, plan 0.5c-512mb, Auto-Deploy apagado).
   - Una función, domingo 13/12 a las 20 h, entrada general **$10.000 + $1.000 de servicio** (`desgloseServicio`,
     `CARGO_PCT=10`), sin tope (cupo 100000). Distribución de Chytapay **8,11 %** (como Rítmica): José $892,10 y la
     escuela $10.001,42 por entrada.
