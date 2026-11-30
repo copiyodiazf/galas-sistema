@@ -607,7 +607,7 @@ body.quieto .tramo .hora,body.quieto .tramo .tarjeta-crono,body.quieto .tramo .n
     <span class="barras" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
   </button>
   <span class="musica-texto" id="musica-texto" aria-hidden="true">La canción del show<small>Tocá para escucharla</small></span>
-  <audio id="cancion" preload="none" src="assets/audio/cancion-show.mp3?v=1"></audio>
+  <audio id="cancion" preload="none" src="assets/audio/cancion-show.mp3?v=2"></audio>
 </div>
 
 <!-- 1) PORTADA -->
@@ -1580,11 +1580,12 @@ if (MOUSE && !QUIETO) {
     boton.setAttribute('aria-pressed', String(suena));
     boton.setAttribute('aria-label', suena ? 'Pausar la canción del show' : 'Escuchar la canción del show');
   };
-  // Sube de a poco en un par de segundos (en el iPhone el volumen no se puede tocar: arranca normal)
+  // Sube de a poco antes del primer "¡EPA, EPA!" (el audio arranca en el estribillo: la voz entra a los 2 s).
+  // En el iPhone el volumen no se puede tocar: arranca normal.
   const subir = () => {
     try { audio.volume = 0.05; } catch {}
     const t0 = performance.now();
-    const paso = () => { const f = Math.min(1, (performance.now() - t0) / 2500); try { audio.volume = 0.05 + 0.85 * f; } catch {} if (f < 1 && !audio.paused) requestAnimationFrame(paso); };
+    const paso = () => { const f = Math.min(1, (performance.now() - t0) / 1800); try { audio.volume = 0.05 + 0.85 * f; } catch {} if (f < 1 && !audio.paused) requestAnimationFrame(paso); };
     requestAnimationFrame(paso);
   };
   async function sonar() {
