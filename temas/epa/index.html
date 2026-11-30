@@ -1600,13 +1600,31 @@ if (MOUSE && !QUIETO) {
     if (audio.paused) { laPauso = false; if (!(await sonar())) contar('No se pudo reproducir', 'Probá de nuevo en un momento'); }
     else { laPauso = true; audio.pause(); contar('En pausa', 'Tocá para volver a escucharla', 2500); }
   });
-  // El primer toque en cualquier parte (un clic, un toque en el celular o una tecla) la pone
+  // El primer toque en cualquier parte (un clic, un toque en el celular o una tecla) la pone. Deslizar para bajar
+  // NO cuenta: ningún navegador deja sonar nada con el scroll. Antes el deslizamiento gastaba la única oportunidad
+  // (el intento fallaba y se dejaba de escuchar) y en el celular no sonaba nunca: ahora se sigue esperando hasta
+  // que un toque de verdad la haga sonar (30/11/2026). Un toque en el botón lo maneja el botón (si no, la
+  // arrancaba acá y el botón la pausaba en el mismo toque).
   const AHORRO_DATOS = navigator.connection?.saveData === true;
-  const primerToque = () => {
-    ['click', 'keydown', 'touchend'].forEach((t) => document.removeEventListener(t, primerToque, true));
-    if (!laPauso && !AHORRO_DATOS && audio.paused) sonar();
-  };
-  ['click', 'keydown', 'touchend'].forEach((t) => document.addEventListener(t, primerToque, true));
+  const EVENTOS = ['pointerup', 'click', 'keydown', 'touchend'];
+  const soltar = () => EVENTOS.forEach((t) => document.removeEventListener(t, primerToque, true));
+  let probando = false;
+  async function primerToque(e) {
+    if (laPauso || AHORRO_DATOS || !audio.paused) { soltar(); return; }
+    if (probando || e.target?.closest?.('#musica')) return;
+    if (navigator.userActivation && !navigator.userActivation.isActive) return;   // fue un deslizamiento
+    probando = true;
+    const sono = await sonar();
+    probando = false;
+    if (sono) soltar();
+  }
+  EVENTOS.forEach((t) => document.addEventListener(t, primerToque, true));
+  // La primera vez que baja sin haber tocado nada, el cartelito del botón avisa que con un toque suena
+  addEventListener('scroll', function avisar() {
+    if (scrollY < 250) return;
+    removeEventListener('scroll', avisar);
+    if (audio.paused && !laPauso) contar('La canción del show', AHORRO_DATOS ? 'Tocá acá para escucharla' : 'Tocá la pantalla para escucharla', 5000);
+  }, { passive: true });
   audio.addEventListener('playing', () => { caja.classList.remove('cargando'); ponerEstado(); });
   audio.addEventListener('pause', ponerEstado);
   audio.addEventListener('ended', () => { ponerEstado(); avance.style.strokeDashoffset = LARGO_ARO; audio.currentTime = 0; });
