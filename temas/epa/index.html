@@ -885,7 +885,7 @@ body.quieto .tramo .hora,body.quieto .tramo .tarjeta-crono,body.quieto .tramo .n
         <input id="flyer-nombre" maxlength="28"placeholder="Ej.: Sofi" autocomplete="off" autocapitalize="words" enterkeyhint="done">
         <div class="acciones">
           <button class="comprar" id="flyer-compartir" type="button">Compartir</button>
-          <a class="boton" id="flyer-bajar" href="assets/estados/flyer-estados.jpg" download="voy-a-ver-brillar.jpg">Descargar</a>
+          <a class="boton" id="flyer-bajar" href="assets/estados/flyer-estados.jpg?v=2" download="voy-a-ver-brillar.jpg">Descargar</a>
         </div>
         <p class="aviso" id="flyer-aviso" aria-live="polite"></p>
       </div>
@@ -1302,17 +1302,19 @@ $$('[data-g]').forEach(b => b.addEventListener('click', () => { verFoto(+b.datas
 $('#visor-ant').addEventListener('click', () => verFoto(fotoActual - 1));
 $('#visor-sig').addEventListener('click', () => verFoto(fotoActual + 1));
 
-// ───── Para tus estados: el flyer de la escuela (901x1600) con el nombre escrito en el marco vacío, en 1080x1920 (la
+// ───── Para tus estados: el flyer de la escuela (900x1600) con el nombre escrito en el marco vacío, en 1080x1920 (la
 // medida de un estado). La imagen se rearma apenas cambia el nombre, así "Compartir" y "Descargar" la tienen lista en el
 // mismo toque (el celular solo deja compartir en el momento del toque, no después de esperar). ─────
 {
   const lienzo = $('#flyer'), cx = lienzo.getContext('2d'), campo = $('#flyer-nombre'), aviso = $('#flyer-aviso'), bajar = $('#flyer-bajar');
-  const W = 1080, H = 1920, K = W / 901;
-  // El marco vacío del flyer original: centro en (452, 758); adentro hay 690 de ancho y 140 de alto (el nombre usa
-  // hasta 600, para que no toque el borde dorado)
-  const MARCO = { x: 452 * K, y: 758 * K, ancho: 600 * K, alto: 150 * K, derecha: 785 * K, izquierda: 122 * K };
+  const W = 1080, H = 1920, K = W / 900;
+  // El marco vacío del flyer (la versión con fecha, lugar y hora, 30/11/2026): bordes dorados en x 130–755 e y 630–805,
+  // el corazón abajo al medio. El nombre va centrado en (442, 706), un poco arriba para no pisar el corazón, y usa
+  // hasta 550 de ancho para no tocar el borde.
+  const MARCO = { x: 442 * K, y: 706 * K, ancho: 550 * K, alto: 136 * K, derecha: 742 * K, izquierda: 142 * K };
   let foto = null, listo = null, armando = null, url = null;
-  const cargar = () => foto ??= new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = 'assets/estados/flyer-estados.jpg'; });
+  // ?v=2: el flyer cambió el 30/11/2026 (ahora con fecha, lugar y hora) con el mismo nombre de archivo
+  const cargar = () => foto ??= new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = 'assets/estados/flyer-estados.jpg?v=2'; });
   // "sofi y martu" → "Sofi y Martu"
   const prolijo = (t) => t.trim().replace(/\s+/g, ' ').slice(0, 28).split(' ')
     .map((p, i) => (i && /^(y|e|de|del|la|las|los)$/i.test(p)) ? p.toLowerCase() : p.charAt(0).toLocaleUpperCase('es') + p.slice(1)).join(' ');
@@ -1353,7 +1355,7 @@ $('#visor-sig').addEventListener('click', () => verFoto(fotoActual + 1));
   campo.addEventListener('input', () => { listo = null; clearTimeout(pausa); pausa = setTimeout(preparar, 180); });
   campo.addEventListener('keydown', (e) => { if (e.key === 'Enter') campo.blur(); });
   new IntersectionObserver(([en], o) => { if (en.isIntersecting) { preparar().catch(() => {}); o.disconnect(); } }, { rootMargin: '500px' }).observe(lienzo);
-  const texto = () => `Voy a ver brillar a ${nombre()} en el Show de Fin de Año de EPA: domingo 13 de diciembre en el Estadio Arena. Entradas: ${location.href.split('#')[0]}`;
+  const texto = () => `Voy a ver brillar a ${nombre()} en el Show de Fin de Año de EPA: domingo 13 de diciembre a las 20 h en el Estadio Arena. Entradas: ${location.href.split('#')[0]}`;
   const descargado = () => { aviso.textContent = 'Listo: se descargó la imagen. Subila a tus estados desde la galería del celular.'; };
   $('#flyer-compartir').addEventListener('click', async () => {
     const f = listo || await preparar();
