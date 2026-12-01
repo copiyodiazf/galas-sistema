@@ -441,16 +441,20 @@ Un servicio de Render por gala, todos del mismo código (en la cuenta de eventos
   - Base `gala_epa` en el Aiven de las galas (creada el 30/11/2026, con tablas y usuarios). Ese MySQL tiene
     `max_connections` 46 y 9 bases: cada servicio abre hasta 10 (pool).
   - Variables en `render-env-epa.txt` (git lo ignora): las de Rítmica con `QR_SECRET` y `CHYTAPAY_CLAVE_TOKENS` nuevos,
-    `TEMA=epa`, `DB_NAME=gala_epa`, `CHYTAPAY_SEDE=epa`, `MAX_PENDIENTES_IP=20` y `VENTA_ABIERTA=false` hasta que la
+    `TEMA=epa`, `DB_NAME=gala_epa`, `CHYTAPAY_SEDE=Epa`, `MAX_PENDIENTES_IP=20` y `VENTA_ABIERTA=false` hasta que la
     escuela conecte su cuenta. El mail es el mismo Gmail de las otras galas (tope de ~500 por día entre todas).
   - Usuarios (jose admin, epa organizador, puerta1 y puerta2 control, boleteria venta) en
     `backend/usuarios-panel-render-epa.txt`.
   - El servicio se crea con `herramientas/crear-servicio-render.mjs show-epa render-env-epa.txt [--crear]` (clave de
     API de la cuenta de eventos en `.render-key-galas`, git la ignora; copia la configuración de Rítmica). Sin
     `PUBLIC_URL`, el servidor toma `RENDER_EXTERNAL_URL` (desde 28691e5).
-  - Falta (José, en el Portal de Chytapay): sede `epa` con `https://show-epa.onrender.com/api/webhooks/chytapay`, la
-    redirect_uri `https://show-epa.onrender.com/chytapay/vuelta`, Dominios autorizados (vacío o todas las galas) y
-    revisar la Distribución. Después, Panel → Herramientas → "Generar enlace" para la escuela y `VENTA_ABIERTA=true`.
+  - Portal de Chytapay: sede con `https://show-epa.onrender.com/api/webhooks/chytapay`, la redirect_uri
+    `https://show-epa.onrender.com/chytapay/vuelta`, Dominios autorizados (vacío o todas las galas) y la Distribución.
+    Después, Panel → Herramientas → "Generar enlace" para la escuela y `VENTA_ABIERTA=true`.
+  - **La key de la sede es `Epa`, con E mayúscula** (01/12/2026): Chytapay distingue mayúsculas, y con
+    `CHYTAPAY_SEDE=epa` daba 404 "The specified tenant does not exist" al conectar las dos cuentas. Se cambió la
+    variable en Render a `Epa` y se reasignaron las dos (200). El servidor también compara la `tenantKey` de los
+    `payment.unmatched` letra por letra: la variable tiene que ser idéntica a la key del Portal.
   - La escuela cobra en **dos cuentas** de Chytapay (José, 30/11/2026): ver "Dos cuentas de Chytapay". Se generan dos
     enlaces (cuenta 1 y cuenta 2) y cada uno lo abre la escuela con el usuario de esa cuenta.
 
