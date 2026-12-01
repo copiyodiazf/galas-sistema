@@ -604,6 +604,9 @@ async function enviarMailEntradas(orden, entradas) {
           </td></tr>
         </table>`).join('')
   const puertas = ev?.puertas ? `<br>Apertura de puertas: <b>${escapeHtml(ev.puertas)}</b>` : ''
+  // La hora de puertas también en "Cómo entrar" (EPA, José 01/12/2026: que quede claro que se abren a las 19 h)
+  const showHora = ev?.hora ? ev.hora.replace(/:00$/, '') + ' h' : ''
+  const puertasLi = ev?.puertas ? `<li>Las puertas se abren a las <b>${escapeHtml(ev.puertas)}</b>${showHora ? ` y el show empieza a las <b>${escapeHtml(showHora)}</b>` : ''}.</li>` : ''
   const artistas = ev?.artistas?.length ? `<br>${escapeHtml(ev.artistas.join(' · '))}` : ''
   const sus = entradas.map(e => e.butaca).filter(Boolean)
   // En una función de la sala que no es numerada, se dice que la ubicación es por orden de llegada (si no, el papá
@@ -634,6 +637,7 @@ async function enviarMailEntradas(orden, entradas) {
       <tr><td style="padding:4px 26px 0;">
         <div style="font:800 12px/1.2 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:${MC.titulos};margin-bottom:8px;">Cómo entrar</div>
         <ul style="font:400 14px/1.7 Arial,sans-serif;color:#3a334d;margin:0;padding-left:20px;">
+          ${puertasLi}
           <li>Mostrá el QR en la puerta, desde el celular o impreso. <b>Hacele una captura</b>: en el lugar puede no haber señal.</li>
           <li>Cada persona necesita su propio QR.</li>
           <li>Si se te pierde este mail, entrá a <b>Mis entradas</b> con tu email y tu DNI.</li>
@@ -652,7 +656,7 @@ async function enviarMailEntradas(orden, entradas) {
 
 ${invitacion ? `${SITIO.organiza || SITIO.nombre} te invita` : 'Tu compra se confirmó'}: ${cuantasEntradas(orden)} · ${tipo.nombre}.${butacasTxt ? `\n${sus.length ? 'Butacas: ' : ''}${butacasTxt}` : ''}${cambiadas ? `\n${cambiadas}` : ''}
 ${nombreEv} · ${cuando}
-${SITIO.lugar}${SITIO.direccion ? ' · ' + SITIO.direccion : ''}
+${SITIO.lugar}${SITIO.direccion ? ' · ' + SITIO.direccion : ''}${ev?.puertas ? `\nApertura de puertas: ${ev.puertas}` : ''}
 
 Los QR van adjuntos a este mail. Mostralos en la puerta desde el celular o impresos. Cada QR sirve una sola vez, solo esa fecha.
 Si no ves las imágenes, entrá a ${FRONTEND_URL}/mis-entradas con tu email y tu DNI.
@@ -683,8 +687,9 @@ function nombreLindo(n) {
 function cronogramaMailHtml() {
   const c = SITIO.cronograma
   if (!c) return ''
-  // El saludo final (un solo "número" sin numerar) va con su hora en el color de los títulos: cierra el cronograma
-  const bloques = c.bloques.map(b => { const final = b.numeros.length === 1 && !b.numeros[0].n; return `
+  // El saludo final (un solo "número" sin numerar) va con su hora en el color de los títulos: cierra el cronograma.
+  // La apertura de puertas no va: el mail llega cuando ya entraron.
+  const bloques = c.bloques.filter(b => !b.puertas).map(b => { const final = b.numeros.length === 1 && !b.numeros[0].n; return `
         <tr><td style="padding:0 0 10px;">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f4fb;border-radius:12px;">
             <tr>
@@ -706,7 +711,7 @@ function cronogramaMailHtml() {
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${bloques}</table>
       </td></tr>`
 }
-const cronogramaMailTexto = () => !SITIO.cronograma ? '' : `${SITIO.cronograma.titulo.toUpperCase()}\n` + SITIO.cronograma.bloques.map(b =>
+const cronogramaMailTexto = () => !SITIO.cronograma ? '' : `${SITIO.cronograma.titulo.toUpperCase()}\n` + SITIO.cronograma.bloques.filter(b => !b.puertas).map(b =>
   b.numeros.map(x => `${b.hora} · ${x.n ? x.n + '. ' : ''}${x.titulo}${x.grupo || x.sede ? ` (${[x.grupo, x.sede].filter(Boolean).join(' · ')})` : ''}`).join('\n')).join('\n')
 
 // El croquis del lugar (sitio.json → "croquis"): la imagen va adjunta en línea y lleva a la sección animada de la página

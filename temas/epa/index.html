@@ -345,6 +345,14 @@ h1 .quieras{display:block;font-weight:900;font-size:clamp(18px,5.6vw,34px);lette
 .tramo.final .nro{background:#08135a;box-shadow:0 0 0 2px var(--oro),0 6px 16px -6px rgba(244,193,77,.8);}
 .tramo.final .numero strong{display:inline-block;font-family:var(--f-script);font-weight:400;font-size:36px;line-height:1.05;padding:.16em .2em .2em .04em;margin:-.2em 0 -.22em;
   background:linear-gradient(180deg,#fff 0%,#ffe9a8 40%,var(--oro) 95%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+/* La apertura de puertas: antes del primer número, en lila, con borde punteado y una puerta abierta */
+.tramo.puertas .hora{background:radial-gradient(circle at 35% 30%,#cbbcff,var(--lila) 55%,#5a3fc4);box-shadow:0 0 0 5px #08135a,0 0 26px rgba(139,108,240,.65);}
+.tramo.puertas.visto .hora{animation:latir-puertas 2.6s ease-in-out 1.2s 2;}
+@keyframes latir-puertas{50%{box-shadow:0 0 0 5px #08135a,0 0 42px rgba(139,108,240,.95);}}
+.tramo.puertas .tarjeta-crono{border-style:dashed;border-color:rgba(203,188,255,.6);background:linear-gradient(145deg,rgba(139,108,240,.22),rgba(255,255,255,.04));}
+.tramo.puertas .nro{color:#5a3fc4;}
+.tramo.puertas .nro svg{width:22px;height:22px;}
+.tramo.puertas .numero span{color:#ddd3ff;}
 @media (min-width:880px){ .tramo{grid-template-columns:76px 1fr;gap:20px;} .hora{width:76px;height:76px;} .hora span{font-size:19px;} .linea::before{left:36px;} .numero strong{font-size:18px;} }
 @media (pointer:coarse),(max-width:879px){ .crono-luz{animation:none;} }
 
@@ -975,12 +983,14 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 function pintarCronograma(cr) {
   if (!cr?.bloques?.length) return;
   const estrella = '<svg viewBox="0 0 20 20" aria-hidden="true"><use href="#estrella" width="20" height="20"/></svg>';
+  // La apertura de puertas (bloque con "puertas": true, José 01/12/2026): en lila y con una puerta abierta en vez del número
+  const puerta = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 21h17"/><path d="M6 21V3h12v18" opacity=".45"/><path d="M6 3l8 2.4v17.4L6 21z" fill="currentColor" fill-opacity=".16"/><circle cx="11.6" cy="12.8" r=".6" fill="currentColor"/></svg>';
   $('#linea').innerHTML = cr.bloques.map(b => {
-    const final = b.numeros.length === 1 && !b.numeros[0].n;
-    return `<li class="tramo${final ? ' final' : ''}">
+    const final = !b.puertas && b.numeros.length === 1 && !b.numeros[0].n;
+    return `<li class="tramo${final ? ' final' : ''}${b.puertas ? ' puertas' : ''}">
       <div class="hora"><span>${esc(b.hora)}</span><small>hs</small></div>
       <div class="tarjeta-crono">${b.numeros.map((x, j) => `<div class="numero" style="--j:${j}">
-        <b class="nro"${x.n ? '' : ' aria-hidden="true"'}>${x.n || estrella}</b>
+        <b class="nro"${x.n ? '' : ' aria-hidden="true"'}>${x.n || (b.puertas ? puerta : estrella)}</b>
         <div><strong>${esc(x.titulo)}</strong>${x.grupo || x.sede ? `<span>${[x.grupo, x.sede].filter(Boolean).map(esc).join(' · ')}</span>` : ''}</div>
       </div>`).join('')}</div>
     </li>`;

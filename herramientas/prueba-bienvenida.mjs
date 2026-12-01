@@ -46,8 +46,9 @@ try {
 
   // 1) El cronograma y la bienvenida están en la ficha
   const cfg = (await api('/api/config')).d
-  ok(cfg.sitio?.cronograma?.bloques?.length === 5, 'config: el cronograma tiene sus 5 horarios')
-  ok(cfg.sitio?.cronograma?.bloques?.[4]?.numeros?.[0]?.n === null, 'el saludo final va sin número')
+  ok(cfg.sitio?.cronograma?.bloques?.length === 6, 'config: el cronograma tiene sus 6 horarios (puertas + 5)')
+  ok(cfg.sitio?.cronograma?.bloques?.[0]?.puertas === true && cfg.sitio.cronograma.bloques[0].hora === '19:00', 'primero, la apertura de puertas a las 19:00')
+  ok(cfg.sitio?.cronograma?.bloques?.[5]?.numeros?.[0]?.n === null, 'el saludo final va sin número')
   ok(cfg.eventos?.[0]?.hora === '20:00', 'el show empieza a las 20:00', cfg.eventos?.[0]?.hora)
 
   // 2) Una compra de tres (cortesía): escanear la primera manda la bienvenida, las otras dos no

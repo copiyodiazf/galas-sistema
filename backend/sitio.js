@@ -108,6 +108,8 @@ function festejoDe(f) {
 // Cronograma del show (EPA, 27/11/2026): bloques por hora, cada uno con sus números. Lo muestra la página y va en el
 // mail de bienvenida. { "titulo", "bloques": [{ "hora": "20:00", "numeros": [{ "n": 1, "titulo": "El gran show",
 // "grupo": "Avanzado", "sede": "Sarmiento" }] }] }. Un número sin "n" (el saludo final) va sin numerar.
+// Un bloque con "puertas": true es la apertura de puertas (01/12/2026): la página lo dibuja con una puerta y el mail
+// de bienvenida no lo lleva (llega cuando ya entraron).
 function cronogramaDe(c) {
   if (!c || !Array.isArray(c.bloques) || !c.bloques.length) return null
   const bloques = []
@@ -118,7 +120,7 @@ function cronogramaDe(c) {
       n: Number.isInteger(x.n) && x.n > 0 ? x.n : null, titulo: limpio(x.titulo, 80), grupo: limpio(x.grupo, 60) || null, sede: limpio(x.sede, 60) || null,
     })).filter(x => x.titulo)
     if (!numeros.length) throw new Error(`sitio.json, cronograma: el bloque de las ${hora} no tiene números`)
-    bloques.push({ hora, numeros })
+    bloques.push({ hora, ...(b.puertas === true ? { puertas: true } : {}), numeros })
   }
   return { titulo: limpio(c.titulo, 80) || 'Cronograma del show', bloques }
 }
