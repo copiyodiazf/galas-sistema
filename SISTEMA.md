@@ -461,8 +461,9 @@ Un servicio de Render por gala, todos del mismo código (en la cuenta de eventos
 ## Dos cuentas de Chytapay (EPA, 30/11/2026)
 Chytapay no divide un cobro entre dos comercios: **cada compra online se cobra entera en una de las dos cuentas** y el
 sistema elige cuál. Sin `dosCuentas` en la ficha, todo sigue con una sola cuenta (Rítmica, El Quinto Elemento, Oli).
-- **Ficha:** `"dosCuentas": { "reparto": "parejo" }` → cada compra va a la cuenta que lleva menos plata (pagadas + las
-  que se están pagando, así en una apertura con muchas compras a la vez se van alternando). La otra opción:
+- **Ficha:** `"dosCuentas": { "reparto": "parejo" }` → cada compra va a la cuenta que lleva menos **entradas**
+  (pagadas + las que se están pagando, así en una apertura con muchas compras a la vez se van alternando; empate: la 1).
+  Antes comparaba plata; José, 01/12/2026: "alternada, siempre yendo a la que menos entradas tiene". La otra opción:
   `{ "reparto": "primeras", "entradas": 500 }` → las primeras 500 entradas a la cuenta 1 y las demás a la 2.
   En Render, `REPARTO_CUENTAS` (`parejo`, `primeras:500` o `no`) lo cambia sin tocar la ficha (con un reinicio).
 - **Conectar:** Panel → Herramientas muestra las dos cuentas, cada una con su botón "Generar enlace (cuenta N)". El

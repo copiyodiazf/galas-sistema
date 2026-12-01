@@ -9,7 +9,7 @@
   "instagram": "epa_escuela_de_patin_artistico",
   "desgloseServicio": true,
   "dosCuentas": {
-    "_ayuda": "José, 30/11/2026: la escuela cobra en DOS cuentas de Chytapay. Cada compra online se cobra entera en una (Chytapay no divide un cobro). \"parejo\" = va a la que lleva menos plata (pagadas + las que se están pagando), así quedan parejas. La otra opción: { \"reparto\": \"primeras\", \"entradas\": 500 } = las primeras 500 entradas a la cuenta 1 y las demás a la 2. Con una sola conectada, todo va a esa. En Render, REPARTO_CUENTAS lo cambia sin tocar esto (parejo, primeras:500 o no).",
+    "_ayuda": "José, 30/11/2026: la escuela cobra en DOS cuentas de Chytapay. Cada compra online se cobra entera en una (Chytapay no divide un cobro). \"parejo\" = va a la que lleva menos ENTRADAS (pagadas + las que se están pagando; empate: la 1), así se van alternando (José, 01/12/2026: \"alternada, siempre a la que menos entradas tiene\"). La otra opción: { \"reparto\": \"primeras\", \"entradas\": 500 } = las primeras 500 entradas a la cuenta 1 y las demás a la 2. Con una sola conectada, todo va a esa. En Render, REPARTO_CUENTAS lo cambia sin tocar esto (parejo, primeras:500 o no).",
     "reparto": "parejo"
   },
   "ayudaWhatsapp": "5493854414082",

@@ -198,7 +198,7 @@ function salaDe(s) {
 }
 
 // Cómo se reparten las compras entre las dos cuentas:
-//   { "reparto": "parejo" } (o "parejo")             → cada compra va a la que lleva menos plata: quedan parejas.
+//   { "reparto": "parejo" } (o "parejo")             → cada compra va a la que lleva menos entradas (empate: la 1).
 //   { "reparto": "primeras", "entradas": 500 } (o "primeras:500") → las primeras 500 entradas a la cuenta 1, el resto a la 2.
 // Cuentan las pagadas y las que se están pagando (para que una apertura con muchas compras a la vez no cargue todo en una).
 // "no" o nada = una sola cuenta. Lo que no se entiende queda en "parejo" (mejor repartir que mandar todo a una).

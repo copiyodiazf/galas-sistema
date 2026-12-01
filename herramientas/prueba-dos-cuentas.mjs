@@ -134,7 +134,7 @@ try {
   // ── Reparto parejo ──
   const oA = await comprar(), oB = await comprar(), oC = await comprar()
   const cuentas = [await cuentaDe(oA.d.orderId), await cuentaDe(oB.d.orderId), await cuentaDe(oC.d.orderId)]
-  ok(cuentas.join(',') === '2,1,2', `parejo: la que lleva menos va primero (2, 1, 2): dio ${cuentas.join(',')}`)
+  ok(cuentas.join(',') === '2,1,2', `parejo: la que lleva menos entradas va primero (2, 1, 2): dio ${cuentas.join(',')}`)
   ok([oA, oC].every(o => deQuien(o.d.orderId) === 'dos' && o.d.pago.paymentId.startsWith('pr-dos')) && deQuien(oB.d.orderId) === 'uno', 'cada cobro se creó en el comercio que corresponde')
 
   // ── Pagos: cada cobro se consulta con su cuenta ──

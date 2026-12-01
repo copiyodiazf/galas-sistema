@@ -886,8 +886,9 @@ const compraParaRetomar = v => Orden.findOne({ where: { estado: 'pendiente', met
 
 // En qué cuenta de Chytapay se cobra una compra nueva: la lista en orden de preferencia (la segunda queda de
 // respaldo si la primera no tiene acceso). Con una sola cuenta, siempre la 1. Con dos conectadas, según el reparto:
-// "parejo" = la que lleva menos plata; "primeras" = la 1 hasta llenar sus N entradas, después la 2. Cuentan las
-// pagadas y las que se están pagando: en una apertura, con muchas compras a la vez, se van alternando.
+// "parejo" = la que lleva menos ENTRADAS (empate: la 1; así se van alternando; José, 01/12/2026); "primeras" = la 1
+// hasta llenar sus N entradas, después la 2. Cuentan las pagadas y las que se están pagando: en una apertura, con
+// muchas compras a la vez, se van alternando.
 async function cuentasParaCobro(v) {
   if (!DOS_CUENTAS) return [1]
   const conectadas = (await vinculos()).map(x => x.id).filter(id => id === 1 || id === 2)
@@ -897,7 +898,7 @@ async function cuentasParaCobro(v) {
     attributes: ['cuenta', [fn('SUM', col('total')), 'plata'], [fn('SUM', col('cantidad')), 'entradas']], group: ['cuenta'], raw: true })
   const de = c => filas.filter(f => (Number(f.cuenta) || 1) === c).reduce((a, f) => ({ plata: a.plata + Number(f.plata || 0), entradas: a.entradas + Number(f.entradas || 0) }), { plata: 0, entradas: 0 })
   const [uno, dos] = [de(1), de(2)]
-  const primera = DOS_CUENTAS.reparto === 'primeras' ? (uno.entradas + v.cantidad <= DOS_CUENTAS.entradas ? 1 : 2) : (dos.plata < uno.plata ? 2 : 1)
+  const primera = DOS_CUENTAS.reparto === 'primeras' ? (uno.entradas + v.cantidad <= DOS_CUENTAS.entradas ? 1 : 2) : (dos.entradas < uno.entradas ? 2 : 1)
   return primera === 1 ? [1, 2] : [2, 1]
 }
 

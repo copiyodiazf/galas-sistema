@@ -863,7 +863,7 @@ async function estadoChytapay() {
     if (d.dosCuentas) {
       // Dos cuentas (EPA): cada compra se cobra entera en una; el reparto lo dice la ficha.
       const reparto = d.dosCuentas.reparto === 'primeras' ? `las primeras ${d.dosCuentas.entradas.toLocaleString('es-AR')} entradas se cobran en la cuenta 1 y las demás en la 2`
-        : 'cada compra va a la cuenta que lleva menos cobrado, así quedan parejas';
+        : 'cada compra va a la cuenta que lleva menos entradas, así se van alternando';
       $('#cy-boton').hidden = true;
       $('#cy-estado').innerHTML = modo + `Esta gala cobra en <b>dos cuentas</b>: ${reparto}. Con una sola conectada, todo va a esa.`
         + [1, 2].map(n => {
