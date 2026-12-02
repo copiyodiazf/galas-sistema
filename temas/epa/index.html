@@ -1316,8 +1316,9 @@ new IntersectionObserver(([en], o) => { if (en.isIntersecting) { $('#moneda').cl
 new IntersectionObserver(([en]) => {
   const barra = $('#barra'), ver = !en.isIntersecting && barra.dataset.activa === '1';
   barra.classList.toggle('visible', ver); barra.setAttribute('aria-hidden', String(!ver)); $('#btn-barra').tabIndex = ver ? 0 : -1;
-  $('#wa-flota').classList.toggle('sobre-barra', ver);   // el botón de WhatsApp sube para no tapar la barra
 }, { threshold: 0 }).observe($('#cuenta'));
+// El botón de WhatsApp sube cuando la barra de compra está a la vista (igual que el de la canción)
+new MutationObserver(() => $('#wa-flota').classList.toggle('sobre-barra', $('#barra').classList.contains('visible'))).observe($('#barra'), { attributes: true, attributeFilter: ['class'] });
 new IntersectionObserver(([en], o) => { if (en.isIntersecting) { const m = $('#mapa'); m.src = m.dataset.src; o.disconnect(); } }, { rootMargin: '400px' }).observe($('#mapa'));
 
 
