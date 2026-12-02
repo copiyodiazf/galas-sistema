@@ -229,6 +229,8 @@ export function leerSitio(archivo = process.env.SITIO_ARCHIVO || 'sitio.json') {
       nombre: limpio(s.nombre, 80), lema: limpio(s.lema, 120), organiza: limpio(s.organiza, 120), lugar: limpio(s.lugar, 120),
       direccion: limpio(s.direccion, 160), ciudad: limpio(s.ciudad, 80), instagram: limpio(s.instagram, 80).replace(/^@/, ''),
       ayudaWhatsapp: String(s.ayudaWhatsapp || '').replace(/\D/g, ''), menores: limpio(s.menores, 200),
+      // true = botón de WhatsApp fijo en las pantallas de compra, pago y Mis entradas (frontend/soporte.js; EPA, 02/12/2026)
+      soporteWhatsapp: s.soporteWhatsapp === true,
       // "gala" = un solo evento: la portada lo muestra en grande. "cartelera" = lista de fechas.
       modo: s.modo === 'gala' ? 'gala' : 'cartelera',
       // true = los precios de la ficha son lo que PAGA el público, con el cargo adentro (la academia
