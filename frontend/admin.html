@@ -49,6 +49,8 @@
 .barra-cupo i{display:block;height:100%;}
 .noches{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;}
 .tabla{overflow:auto;border-radius:14px;border:1px solid rgba(246,240,230,.12);margin-top:12px;}
+td.mail{max-width:230px;overflow-wrap:anywhere;}
+td.mail button{margin-top:5px;padding:5px 11px;font-size:11.5px;}
 table{width:100%;border-collapse:collapse;font-size:13px;}
 th,td{padding:9px 10px;text-align:left;border-bottom:1px solid rgba(246,240,230,.07);white-space:nowrap;}
 th{background:rgba(28,22,48,.97);color:var(--oro);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;position:sticky;top:0;}
@@ -515,15 +517,19 @@ function pintarVentas(lista, titulo) {
   const conButacas = lista.some(o => o.butacas), conCuenta = Boolean(CFG?.dosCuentas);
   // De qué patinadora es familia (EPA, 03/12/2026): solo si la ficha pide el dato
   const conFamilia = Boolean(CFG?.familiaDe);
-  $('#v-cabeza').innerHTML = `<tr><th>Compra</th>${variasFechas ? '<th>Fecha</th>' : ''}${variosTipos ? '<th>Entrada</th>' : ''}<th>Nombre</th><th>DNI</th>${conFamilia ? `<th>${esc(CFG.familiaDe)}</th>` : ''}
+  // El email de cada compra a la vista y un botón para reenviar los QR (José, 03/12/2026: si lo escribieron mal, se
+  // corrige y se reenvía desde la lista, sin tener que saber que había que tocar la compra)
+  const reenvia = PUEDE_REENVIAR();
+  $('#v-cabeza').innerHTML = `<tr><th>Compra</th>${variasFechas ? '<th>Fecha</th>' : ''}${variosTipos ? '<th>Entrada</th>' : ''}<th>Nombre</th><th>DNI</th>${conFamilia ? `<th>${esc(CFG.familiaDe)}</th>` : ''}<th>Email</th>
     <th class="n">Cant.</th>${conButacas ? '<th>Butacas</th>' : ''}<th class="n">Total</th><th>Pagó desde</th>${conCuenta ? '<th>Cuenta</th>' : ''}<th>Estado</th><th>Ingresó</th></tr>`;
   $('#v-filas').innerHTML = lista.map((o, i) => {
     const e = estadoDe(o), [txt, clase] = ESTADOS[e];
     const desde = o.metodo === 'punto' ? 'punto: ' + o.vendedor : o.metodo === 'cortesia' ? '—' : (o.pagador || (e === 'pagada' ? 'transferencia' : '—'));
+    const conQr = ['pagada', 'cortesia'].includes(e);
     return `<tr class="click" onclick="verOrden(${i})"><td>${fecha(e === 'pagada' ? o.fecha : o.creada || o.fecha)}</td>${variasFechas ? `<td>${fCorta(o.eventoFecha)}</td>` : ''}${variosTipos ? `<td>${etq(o.tipoNombre)}</td>` : ''}
-      <td>${esc(o.nombre)}</td><td>${esc(o.dni || '')}</td>${conFamilia ? `<td>${esc(o.familiaDe || '—')}</td>` : ''}<td class="n">${o.cantidad}</td>${conButacas ? `<td>${esc(o.butacas || '')}</td>` : ''}<td class="n">${pesos(o.total)}</td><td>${esc(desde)}</td>${conCuenta ? `<td>${o.cuenta || '—'}</td>` : ''}
-      <td><span class="etq ${clase}">${txt}</span></td><td>${['pagada', 'cortesia'].includes(e) ? `${o.ingresadas}/${o.cantidad}` : ''}</td></tr>`;
-  }).join('') || '<tr><td colspan="12" class="ayuda">Sin resultados.</td></tr>';
+      <td>${esc(o.nombre)}</td><td>${esc(o.dni || '')}</td>${conFamilia ? `<td>${esc(o.familiaDe || '—')}</td>` : ''}<td class="mail">${esc(o.email || '')}${reenvia && conQr ? `<br><button class="chico" onclick="event.stopPropagation();verOrden(${i},true)">Reenviar QR</button>` : ''}</td><td class="n">${o.cantidad}</td>${conButacas ? `<td>${esc(o.butacas || '')}</td>` : ''}<td class="n">${pesos(o.total)}</td><td>${esc(desde)}</td>${conCuenta ? `<td>${o.cuenta || '—'}</td>` : ''}
+      <td><span class="etq ${clase}">${txt}</span></td><td>${conQr ? `${o.ingresadas}/${o.cantidad}` : ''}</td></tr>`;
+  }).join('') || '<tr><td colspan="14" class="ayuda">Sin resultados.</td></tr>';
 }
 // Operaciones de la fecha elegida, filtradas por estado (con la cantidad de cada uno en los botones).
 let FILTRO = 'pagada';
@@ -550,8 +556,9 @@ $('#buscar').addEventListener('keydown', e => { if (e.key === 'Enter') buscar();
 
 // ── QR de una compra ──
 let ORDEN = null;
-async function verOrden(i) {
-  const o = window._lista[i]; ORDEN = o;
+// aReenviar: viene del botón "Reenviar QR" de la lista: el email queda listo para corregir
+async function verOrden(i, aReenviar = false) {
+  const o = window._lista[i]; ORDEN = o; ORDEN._i = i;
   // Compra sin pagar: no hay QR ni reenvío; se muestran los datos para poder escribirle.
   const pagada = ['pagada', 'cortesia', 'devuelta'].includes(estadoDe(o));
   $('#mq-ingreso').hidden = !pagada || S.rol === 'venta';
@@ -576,13 +583,22 @@ async function verOrden(i) {
     $('#mq-qrs').innerHTML = d.qrs.map(q => `<div class="qr-mini"><img src="${esc(q.url)}" alt="">${q.butaca ? `<b>${esc(q.butaca)}</b><br>` : ''}${q.indice} de ${d.cantidad}${q.usado ? ' · ya entró' : ''}</div>`).join('');
     $('#mq-email').value = d.email; $('#mq-msg').innerHTML = ''; $('#mq-ing-msg').innerHTML = '';
     $('#m-qr').classList.add('abierto');
+    if (aReenviar) { const m = $('#mq-email'); m.scrollIntoView({ block: 'center' }); m.focus(); m.select(); }
   } catch (x) { alert(x.message); }
 }
 function cerrarModal(id) { $('#' + id).classList.remove('abierto'); }
 async function reenviar() {
-  try { const d = await api(`/api/admin/orden/${encodeURIComponent(ORDEN.id)}/reenviar`, { method: 'POST', body: JSON.stringify({ email: $('#mq-email').value.trim() }) });
-    $('#mq-msg').innerHTML = `<span class="ok-msg">Enviadas ${d.cantidad} a ${esc(d.email)}.</span>`; }
-  catch (x) { $('#mq-msg').innerHTML = `<span class="err-msg">${esc(x.message)}</span>`; }
+  const email = $('#mq-email').value.trim();
+  if (!email) { $('#mq-email').focus(); return; }
+  // (Después de una venta en el punto, ORDEN trae solo el id)
+  const cuantas = ORDEN.cantidad === 1 ? 'la entrada' : ORDEN.cantidad ? `las ${ORDEN.cantidad} entradas` : 'las entradas';
+  const cambia = ORDEN.email && email.toLowerCase() !== ORDEN.email.toLowerCase() ? `\n\nEl email de la compra pasa a ser este (antes: ${ORDEN.email}).` : '';
+  if (!confirm(`¿Reenviar ${cuantas}${ORDEN.nombre ? ` de ${ORDEN.nombre}` : ''} a ${email}?${cambia}`)) return;
+  try { const d = await api(`/api/admin/orden/${encodeURIComponent(ORDEN.id)}/reenviar`, { method: 'POST', body: JSON.stringify({ email }) });
+    $('#mq-msg').innerHTML = `<span class="ok-msg">Enviadas ${d.cantidad} a ${esc(d.email)}.</span>`;
+    // La lista muestra el email nuevo (la compra ya quedó con ese)
+    if (window._lista?.[ORDEN._i]?.id === ORDEN.id) { window._lista[ORDEN._i].email = d.email; pintarVentas(window._lista, $('#ventas-titulo').textContent); }
+  } catch (x) { $('#mq-msg').innerHTML = `<span class="err-msg">${esc(x.message)}</span>`; }
 }
 async function ingresoManual() {
   try { const d = await api(`/api/admin/orden/${encodeURIComponent(ORDEN.id)}/ingresar`, { method: 'POST', body: JSON.stringify({ evento: EVA }) });
