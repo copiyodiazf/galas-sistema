@@ -73,7 +73,7 @@ input:focus{outline:none;border-color:var(--rosa);box-shadow:0 0 0 3px rgba(255,
 .ayuda{font-size:13.5px;color:var(--gris);margin-top:-8px;}
 .vista{grid-area:vista;justify-self:center;width:min(100%,300px);position:relative;}
 @media (min-width:820px){ .vista{width:100%;position:sticky;top:20px;} }
-.vista img{width:100%;aspect-ratio:900/1980;border-radius:18px;box-shadow:0 30px 60px -24px rgba(0,0,0,.85),0 0 0 1.5px rgba(255,255,255,.16);background:rgba(255,255,255,.06);}
+.vista img{width:100%;height:auto;aspect-ratio:9/16;border-radius:18px;box-shadow:0 30px 60px -24px rgba(0,0,0,.85),0 0 0 1.5px rgba(255,255,255,.16);background:rgba(255,255,255,.06);}
 .vista figcaption{text-align:center;font-size:12.5px;color:var(--gris);margin-top:9px;}
 .acciones{grid-area:acciones;display:grid;gap:10px;}
 .falta{font-size:14px;color:var(--rosa-claro);text-align:center;}
@@ -150,7 +150,7 @@ input:focus{outline:none;border-color:var(--rosa);box-shadow:0 0 0 3px rgba(255,
         <input id="de" maxlength="30" placeholder="Ej.: Sofi" enterkeyhint="done" autocapitalize="words">
         <p class="ayuda" style="margin-top:-6px">Con tu nombre o tu apodo alcanza.</p>
       </form>
-      <figure class="vista"><img id="vista" alt="Vista previa de tu invitación" width="900" height="1980"><figcaption>Así le llega tu invitación</figcaption></figure>
+      <figure class="vista"><img id="vista" alt="Vista previa de tu invitación" width="1080" height="1920"><figcaption>Así le llega tu invitación</figcaption></figure>
       <div class="acciones">
         <p class="falta" id="falta">Escribí los dos nombres para mandarla.</p>
         <a class="comprar wa" id="b-wa" href="#" target="_blank" rel="noopener" aria-disabled="true"><span><svg aria-hidden="true"><use href="#i-wa"/></svg>Mandar por WhatsApp</span><small>Le llega el enlace con tu invitación</small></a>
@@ -183,7 +183,7 @@ input:focus{outline:none;border-color:var(--rosa);box-shadow:0 0 0 3px rgba(255,
           <a class="boton" href="/">Conocé el show</a>
         </div>
       </div>
-      <figure class="vista"><img id="r-img" alt="" width="900" height="1980"></figure>
+      <figure class="vista"><img id="r-img" alt="" width="1080" height="1920"></figure>
     </div>
     <p class="otra" style="margin-top:28px"><a href="/invitacion">¿Sos patinadora de EPA? Armá tu invitación</a></p>
   </section>
@@ -201,8 +201,10 @@ const RECIBIDA = Boolean(PARA0 && DE0);
 const frase = (de) => `${de} te invita a que seas parte del Show EPA`;
 const enlace = (para, de) => `${location.origin}/invitacion?para=${encodeURIComponent(para)}&de=${encodeURIComponent(de)}`;
 
-// ───── La invitación: el flyer del show (900×1600) y abajo una franja de noche con el saludo, en 900×1980 ─────
-const W = 900, H = 1980, FLYER_ALTO = 1600;
+// ───── La invitación, del mismo formato que el flyer (vertical 9:16, 1080×1920, como un estado de WhatsApp): el flyer
+// arriba como una tarjeta, sobre el mismo flyer desenfocado, y abajo el saludo. (José, 03/12: la primera, de 900×1980,
+// se veía muy larga.) ─────
+const W = 1080, H = 1920, TARJETA = { x: 140, y: 44, w: 800, h: 1422 };   // el flyer (9:16) termina en 1466
 const flyer = new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = 'assets/invitacion/flyer.jpg'; });
 const fuentes = txt => Promise.all([
   document.fonts.load('110px "Great Vibes"', txt), document.fonts.load('800 42px Montserrat', txt), document.fonts.load('700 25px Montserrat', txt),
@@ -218,44 +220,54 @@ async function dibujar(para, de) {
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
   g.fillStyle = '#050e45'; g.fillRect(0, 0, W, H);
-  g.drawImage(img, 0, 0, W, FLYER_ALTO);
-  // El pie del flyer (telón y reflejo, debajo de la fecha) se funde en la noche
-  let d = g.createLinearGradient(0, 1418, 0, FLYER_ALTO);
-  d.addColorStop(0, 'rgba(9,12,64,0)'); d.addColorStop(.55, 'rgba(9,12,64,.78)'); d.addColorStop(1, 'rgba(9,12,64,1)');
-  g.fillStyle = d; g.fillRect(0, 1418, W, FLYER_ALTO - 1418);
-  d = g.createLinearGradient(0, FLYER_ALTO, 0, H); d.addColorStop(0, '#090c40'); d.addColorStop(1, '#050e45');
-  g.fillStyle = d; g.fillRect(0, FLYER_ALTO, W, H - FLYER_ALTO);
+  // Fondo: el mismo flyer, agrandado y desenfocado (si el navegador no sabe desenfocar, se achica y se agranda)
+  if (typeof g.filter === 'string') { g.filter = 'blur(38px) saturate(1.15)'; g.drawImage(img, -80, -140, W + 160, H + 280); g.filter = 'none'; }
+  else {
+    const chico = document.createElement('canvas'); chico.width = 18; chico.height = 32;
+    chico.getContext('2d').drawImage(img, 0, 0, 18, 32);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(chico, -80, -140, W + 160, H + 280);
+  }
+  g.fillStyle = 'rgba(5,14,69,.42)'; g.fillRect(0, 0, W, H);
+  let d = g.createLinearGradient(0, 1240, 0, H);
+  d.addColorStop(0, 'rgba(5,14,69,0)'); d.addColorStop(.45, 'rgba(5,14,69,.8)'); d.addColorStop(1, 'rgba(5,14,69,.95)');
+  g.fillStyle = d; g.fillRect(0, 1240, W, H - 1240);
+  // El flyer, entero y sin deformar, como una tarjeta con sombra y un filo dorado
+  const { x: tx, y: ty, w: tw, h: th } = TARJETA;
+  const borde = () => { g.beginPath(); if (g.roundRect) g.roundRect(tx, ty, tw, th, 30); else g.rect(tx, ty, tw, th); };
+  g.save(); g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 60; g.shadowOffsetY = 24; borde(); g.fillStyle = '#050e45'; g.fill(); g.restore();
+  g.save(); borde(); g.clip(); g.drawImage(img, tx, ty, tw, th); g.restore();
+  g.save(); borde(); g.lineWidth = 3; g.strokeStyle = 'rgba(255,226,160,.65)'; g.stroke(); g.restore();
   // Una luz rosa detrás del saludo y unas estrellitas doradas
-  const luz = g.createRadialGradient(W / 2, 1650, 10, W / 2, 1650, 460);
+  const luz = g.createRadialGradient(W / 2, 1590, 10, W / 2, 1590, 520);
   luz.addColorStop(0, 'rgba(255,79,163,.30)'); luz.addColorStop(1, 'rgba(255,79,163,0)');
-  g.fillStyle = luz; g.fillRect(0, 1420, W, H - 1420);
-  for (const [x, y, r] of [[78, 1620, 13], [826, 1598, 16], [118, 1838, 8], [790, 1862, 10], [44, 1742, 6], [862, 1738, 7], [300, 1950, 5], [610, 1952, 5]]) estrella(g, x, y, r);
+  g.fillStyle = luz; g.fillRect(0, 1300, W, H - 1300);
+  for (const [x, y, r] of [[72, 1530, 15], [1010, 1508, 18], [98, 1800, 9], [984, 1826, 11], [56, 1676, 7], [1026, 1690, 8], [330, 1902, 5], [750, 1905, 5], [66, 300, 9], [1016, 460, 11], [52, 920, 7], [1030, 1140, 8]]) estrella(g, x, y, r);
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   // "Hola, Abuela Ana" en cursiva dorada (más chica si el nombre es largo)
   const hola = `Hola, ${para}`;
-  let t = 112; g.font = `${t}px "Great Vibes"`;
-  while (g.measureText(hola).width > 790 && t > 50) { t -= 3; g.font = `${t}px "Great Vibes"`; }
-  const oro = g.createLinearGradient(0, 1676 - t * .78, 0, 1676 + t * .12);
+  let t = 124; g.font = `${t}px "Great Vibes"`;
+  while (g.measureText(hola).width > 960 && t > 56) { t -= 3; g.font = `${t}px "Great Vibes"`; }
+  const oro = g.createLinearGradient(0, 1600 - t * .78, 0, 1600 + t * .12);
   oro.addColorStop(0, '#fff7dc'); oro.addColorStop(.5, '#f7d27a'); oro.addColorStop(1, '#d89a2b');
-  g.save(); g.shadowColor = 'rgba(244,193,77,.6)'; g.shadowBlur = 26; g.fillStyle = oro; g.fillText(hola, W / 2, 1676); g.restore();
+  g.save(); g.shadowColor = 'rgba(244,193,77,.6)'; g.shadowBlur = 28; g.fillStyle = oro; g.fillText(hola, W / 2, 1600); g.restore();
   // "Sofi te invita a que seas parte del Show EPA": el nombre en rosa, en dos o tres renglones centrados
   // ("Show EPA" va junto: que "EPA" no quede solo en el último renglón)
   const palabras = [...de.split(' ').map(p => [p, '#ff7dbb']), ...['te', 'invita', 'a', 'que', 'seas', 'parte', 'del', 'Show EPA'].map(p => [p, '#ffffff'])];
-  let f = 44, renglones;
+  let f = 50, renglones;
   for (;;) {
     g.font = `800 ${f}px Montserrat`;
     const esp = g.measureText(' ').width;
     renglones = [[]]; let ancho = 0;
     for (const [p, col] of palabras) {
       const w = g.measureText(p).width, r = renglones[renglones.length - 1];
-      if (r.length && ancho + esp + w > 780) { renglones.push([[p, col, w]]); ancho = w; }
+      if (r.length && ancho + esp + w > 950) { renglones.push([[p, col, w]]); ancho = w; }
       else { r.push([p, col, w]); ancho += (r.length > 1 ? esp : 0) + w; }
     }
-    if (renglones.length <= 3 || f <= 30) break;
+    if (renglones.length <= 3 || f <= 34) break;
     f -= 2;
   }
-  const esp = g.measureText(' ').width, paso = f * 1.3;
-  let y = 1768 + (renglones.length < 3 ? paso * .3 : 0);
+  const esp = g.measureText(' ').width, paso = f * 1.28;
+  let y = 1702 + (renglones.length < 3 ? paso * .3 : 0);
   g.textAlign = 'left';
   for (const r of renglones) {
     const total = r.reduce((a, [, , w]) => a + w, 0) + esp * (r.length - 1);
@@ -267,8 +279,8 @@ async function dibujar(para, de) {
     y += paso;
   }
   // Dónde se compran las entradas
-  g.textAlign = 'center'; g.font = '700 25px Montserrat'; g.fillStyle = '#b8c2f2';
-  g.fillText(`Entradas en ${location.host}`, W / 2, 1938);
+  g.textAlign = 'center'; g.font = '700 30px Montserrat'; g.fillStyle = '#c4ccf5';
+  g.fillText(`Entradas en ${location.host}`, W / 2, 1886);
   return new Promise(ok => c.toBlob(ok, 'image/jpeg', .9));
 }
 const archivoDe = para => 'invitacion-show-epa' + (para ? '-' + para.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : '') + '.jpg';
