@@ -397,6 +397,22 @@ h1 .quieras{display:block;font-weight:900;font-size:clamp(18px,5.6vw,34px);lette
 .pasos span{color:var(--gris);font-size:15px;}
 .seguro{display:flex;gap:14px;align-items:flex-start;margin-top:18px;padding:16px 18px;border-radius:18px;background:rgba(26,60,240,.25);border:1.5px solid rgba(159,178,255,.3);font-size:15px;}
 .seguro svg{width:26px;height:26px;flex:none;color:var(--azul-claro);margin-top:2px;}
+/* Quién paga entrada (sitio.json → "menores"; José 03/12/2026: no se aclaraba en ningún lado) */
+.quien-paga{display:flex;gap:14px;align-items:flex-start;margin:4px 0 0;padding:15px 18px;border-radius:18px;font-size:15.5px;
+  background:rgba(255,79,163,.16);border:1.5px solid rgba(255,79,163,.42);}
+.quien-paga svg{width:26px;height:26px;flex:none;color:var(--rosa-claro);margin-top:1px;}
+.quien-paga b{color:#fff;}
+/* Invitá a tu familia (la invitación de /invitacion; idea de una profe, 03/12/2026) */
+.invitar{display:flex;gap:18px;align-items:center;margin-top:26px;padding:16px;border-radius:24px;text-decoration:none;color:var(--tinta);
+  background:linear-gradient(135deg,rgba(255,79,163,.24),rgba(139,108,240,.2) 55%,rgba(26,60,240,.22));border:1.5px solid rgba(255,209,231,.35);
+  box-shadow:0 24px 50px -28px rgba(255,79,163,.7);transition:transform .25s var(--curva);}
+@media (hover:hover){ .invitar:hover{transform:translateY(-3px);} }
+.invitar img{width:92px;height:auto;aspect-ratio:240/427;border-radius:12px;flex:none;rotate:-4deg;box-shadow:0 14px 26px -12px rgba(0,0,0,.8);}
+.invitar small{display:block;font-weight:800;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--rosa-claro);}
+.invitar b{display:block;font-weight:900;font-size:21px;color:#fff;line-height:1.2;margin:3px 0 4px;}
+.invitar span>span{display:block;font-size:14.5px;color:var(--gris);}
+.invitar em{display:inline-block;margin-top:9px;font-style:normal;font-weight:900;font-size:14px;color:#fff;padding:8px 15px;border-radius:999px;
+  background:linear-gradient(135deg,#ff6cb5,var(--rosa) 45%,#d42b84);}
 
 /* ═════ 4) LA MAGIA: la nena que se ata los patines, a pantalla completa ═════ */
 .magia{z-index:2;min-height:85svh;align-items:end;text-align:center;}
@@ -802,6 +818,8 @@ body.quieto .tramo .hora,body.quieto .tramo .tarjeta-crono,body.quieto .tramo .n
       <h2 class="entra" id="t-entradas">Tus entradas, <em>con QR</em></h2>
       <p class="bajada entra">Comprás acá, pagás por transferencia y el QR te llega al mail al instante. El día del show lo mostrás en la puerta desde el celular.</p>
       <div class="tipos" id="tipos" aria-live="polite"><div class="pronto"><b>Cargando…</b></div></div>
+      <p class="quien-paga" id="quien-paga" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <span><b>¿Quién paga entrada?</b> <span id="quien-paga-txt"></span></span></p>
       <div class="accion entra">
         <a class="comprar apagado" id="btn-entradas" href="#entradas" aria-disabled="true">Entradas muy pronto<small>Seguí a EPA en Instagram para enterarte</small></a>
         <p class="nota"><a href="/mis-entradas" id="recuperar">¿Ya compraste? Recuperá tus entradas</a></p>
@@ -814,6 +832,8 @@ body.quieto .tramo .hora,body.quieto .tramo .tarjeta-crono,body.quieto .tramo .n
       </ol>
       <div class="seguro entra"><svg aria-hidden="true"><use href="#i-escudo"/></svg>
         <p><b>Transferí desde una cuenta a tu nombre</b> (la del DNI que cargás): así el pago se reconoce solo y las entradas salen al instante. Comprá solo en esta página: nunca te vamos a pedir claves ni datos de tu tarjeta.</p></div>
+      <a class="invitar entra" href="/invitacion"><img src="assets/invitacion/flyer-chico.webp" alt="" width="240" height="427" loading="lazy">
+        <span><small>¿Sos patinadora de EPA?</small><b>Invitá a tu familia</b><span>Escribí a quién invitás y tu nombre, y mandale tu invitación al show por WhatsApp.</span><em>Armar mi invitación</em></span></a>
     </div>
   </section>
 
@@ -964,6 +984,7 @@ body.quieto .tramo .hora,body.quieto .tramo .tarjeta-crono,body.quieto .tramo .n
       <p class="ante entra" style="margin-top:70px">Preguntas frecuentes</p>
       <h2 class="entra">Todo lo que <em>necesitás saber</em></h2>
       <div class="preguntas">
+        <details class="entra" id="faq-menores" hidden><summary>¿Quién paga entrada?</summary><p id="faq-menores-txt"></p></details>
         <details class="entra"><summary>¿Cómo compro las entradas?</summary><p>Tocás «Entradas», elegís cuántas y cargás tu nombre, tu DNI y tu mail. Te damos un CVU para transferir y, apenas entra la plata, te llegan los QR al mail.</p></details>
         <details class="entra"><summary>¿Cómo pago?</summary><p id="faq-pago">Por transferencia, desde tu banco o tu billetera virtual (Mercado Pago, Ualá, Naranja X, MODO o cualquier banco), desde una cuenta a tu nombre. Mientras pagás, tu lugar queda guardado.</p></details>
         <details class="entra"><summary>¿Y si transfiero desde otra cuenta?</summary><p>El pago se reconoce solo cuando la cuenta que transfiere es del mismo DNI que cargaste. Si pagás desde la cuenta de un familiar, cargá el DNI de esa persona. Si ya pagaste desde otra, no transfieras de nuevo: la escuela lo asigna a mano.</p></details>
@@ -1047,6 +1068,10 @@ const desglose = c => Boolean(c?.sitio?.desgloseServicio);
 const precioTxt = (c, t) => desglose(c) ? `${pesos(t.precio)}<small>+ ${pesos(t.final - t.precio)} de servicio</small>` : pesos(t.final);
 (PREVIA ? Promise.resolve(PREVIA) : fetch('/api/config').then(r => r.json())).then(c => {
   pintarCronograma(c.sitio?.cronograma);
+  if (c.sitio?.menores) {
+    $('#quien-paga-txt').textContent = $('#faq-menores-txt').textContent = c.sitio.menores;
+    $('#quien-paga').hidden = $('#faq-menores').hidden = false;
+  }
   const wa = c.sitio?.ayudaWhatsapp;
   if (wa) for (const a of $$('[data-wa]')) {
     a.href = `https://wa.me/${encodeURIComponent(wa)}?text=${encodeURIComponent('Hola, tengo una consulta sobre las entradas del Show de Fin de Año de EPA.')}`;

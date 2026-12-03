@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Invitación para la familia (idea de una profe de EPA, José 03/12/2026). Dos pantallas en la misma página:
+     · /invitacion → la patinadora escribe a quién invita y su nombre, ve su invitación (el flyer del show con el
+       saludo abajo, dibujado acá mismo) y la manda por WhatsApp, la comparte como imagen o la descarga.
+     · /invitacion?para=…&de=… → la que abre el familiar: el saludo, la invitación y el botón para comprar.
+     El servidor pone TITULO, DESCRIPCION, URL y URL_INVITACION (entre dobles porcentajes) para la vista previa de
+     WhatsApp. No se guarda nada: los nombres viajan solo en el enlace. Textos de la vista previa: sitio.json → "invitacion". -->
+<title>%%TITULO%%</title>
+<meta name="description" content="%%DESCRIPCION%%">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="%%TITULO%%">
+<meta property="og:description" content="%%DESCRIPCION%%">
+<meta property="og:url" content="%%URL_INVITACION%%">
+<meta property="og:image" content="%%URL%%/assets/invitacion/flyer.jpg">
+<meta property="og:image:width" content="900">
+<meta property="og:image:height" content="1600">
+<meta name="theme-color" content="#06114f">
+<link rel="icon" href="assets/logo.webp">
+<link rel="preload" as="image" href="assets/invitacion/flyer.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --noche:#050e45; --noche-2:#0a1872; --azul:#1a3cf0; --azul-vivo:#3b5bff; --azul-claro:#9fb2ff;
+  --rosa:#ff4fa3; --rosa-claro:#ffd1e7; --lila:#8b6cf0; --oro:#f4c14d;
+  --tinta:#eef1ff; --gris:#b8c2f2;
+  --f:'Montserrat',system-ui,sans-serif; --f-script:'Great Vibes','Brush Script MT',cursive;
+  --vidrio:rgba(255,255,255,.09); --borde-vidrio:rgba(255,255,255,.18);
+  --curva:cubic-bezier(.2,.8,.2,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+[hidden]{display:none !important;}
+html{-webkit-text-size-adjust:100%;}
+body{font-family:var(--f);color:var(--tinta);line-height:1.55;min-height:100svh;overflow-x:clip;
+  background:radial-gradient(ellipse 90% 50% at 15% 0%,rgba(139,108,240,.35),transparent 70%),
+             radial-gradient(ellipse 80% 45% at 100% 30%,rgba(255,79,163,.22),transparent 70%),
+             radial-gradient(ellipse 90% 60% at 50% 100%,rgba(26,60,240,.35),transparent 70%),var(--noche);
+  background-attachment:fixed;}
+img{display:block;max-width:100%;}
+a{color:var(--rosa-claro);}
+:focus-visible{outline:3px solid var(--rosa);outline-offset:3px;border-radius:6px;}
+.marco{max-width:1040px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom));}
+
+.cabeza{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#fff;}
+.cabeza img{width:46px;height:46px;border-radius:50%;}
+.cabeza small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--rosa-claro);}
+.cabeza b{display:block;font-weight:900;font-size:16px;line-height:1.2;}
+
+.ante{margin-top:26px;font-weight:800;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--rosa-claro);display:flex;align-items:center;gap:10px;}
+.ante::before{content:"";width:28px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--rosa),var(--oro));flex:none;}
+h1{font-weight:900;font-size:clamp(32px,8.4vw,52px);line-height:1.05;letter-spacing:-.02em;margin:10px 0 12px;color:#fff;text-wrap:balance;}
+.cursiva{display:inline-block;font-family:var(--f-script);font-weight:400;letter-spacing:0;line-height:1;font-size:1.35em;
+  background:linear-gradient(180deg,#fff 0%,var(--rosa-claro) 35%,var(--rosa) 90%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 18px rgba(255,79,163,.45));padding:.22em .16em .26em;margin:-.22em -.08em -.26em;}
+.bajada{color:var(--gris);font-size:16.5px;max-width:52ch;}
+
+/* ───── Armar ───── */
+.armado{display:grid;gap:18px;margin-top:22px;grid-template-areas:"datos" "vista" "acciones";}
+@media (min-width:820px){ .armado{grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto 1fr;grid-template-areas:"datos vista" "acciones vista";align-items:start;column-gap:40px;} }
+.tarjeta{padding:20px;border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1.5px solid rgba(255,255,255,.2);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
+.datos{grid-area:datos;}
+label{display:block;font-weight:800;font-size:15px;color:#fff;margin:0 0 7px;}
+label+input{margin-bottom:16px;}
+input{width:100%;font:600 17px var(--f);color:#fff;padding:13px 15px;border-radius:14px;border:1.5px solid rgba(255,255,255,.28);background:rgba(5,14,69,.55);}
+input::placeholder{color:rgba(184,194,242,.65);}
+input:focus{outline:none;border-color:var(--rosa);box-shadow:0 0 0 3px rgba(255,79,163,.3);}
+.ayuda{font-size:13.5px;color:var(--gris);margin-top:-8px;}
+.vista{grid-area:vista;justify-self:center;width:min(100%,300px);position:relative;}
+@media (min-width:820px){ .vista{width:100%;position:sticky;top:20px;} }
+.vista img{width:100%;aspect-ratio:900/1980;border-radius:18px;box-shadow:0 30px 60px -24px rgba(0,0,0,.85),0 0 0 1.5px rgba(255,255,255,.16);background:rgba(255,255,255,.06);}
+.vista figcaption{text-align:center;font-size:12.5px;color:var(--gris);margin-top:9px;}
+.acciones{grid-area:acciones;display:grid;gap:10px;}
+.falta{font-size:14px;color:var(--rosa-claro);text-align:center;}
+
+.comprar{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-decoration:none;color:#fff;
+  padding:16px 26px 15px;border-radius:999px;font:900 18px/1.1 var(--f);letter-spacing:.02em;text-align:center;border:0;cursor:pointer;width:100%;
+  background:linear-gradient(135deg,#ff6cb5,var(--rosa) 45%,#d42b84);box-shadow:0 16px 36px -12px rgba(255,79,163,.75),inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .2s var(--curva);}
+.comprar small{font-weight:700;font-size:13px;opacity:.95;letter-spacing:0;}
+.comprar::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);
+  translate:-120% 0;animation:brillo 3.8s var(--curva) infinite 1.5s;}
+@keyframes brillo{0%{translate:-120% 0}35%,100%{translate:120% 0}}
+.comprar:active{transform:scale(.97);}
+.comprar.wa{background:linear-gradient(135deg,#5ef08f,#25d366 50%,#128c4a);box-shadow:0 16px 36px -12px rgba(37,211,102,.6),inset 0 1px 0 rgba(255,255,255,.45);}
+.comprar.wa span{display:inline-flex;align-items:center;gap:9px;}
+.comprar.wa svg{width:22px;height:22px;}
+.comprar[aria-disabled="true"]{opacity:.45;pointer-events:none;}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.boton{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:#fff;font:800 14.5px var(--f);padding:12px 14px;border-radius:999px;
+  cursor:pointer;background:var(--vidrio);border:1.5px solid var(--borde-vidrio);transition:background .2s;text-align:center;}
+.boton svg{width:19px;height:19px;flex:none;}
+@media (hover:hover){ .boton:hover{background:rgba(255,255,255,.18);} }
+.boton[aria-disabled="true"]{opacity:.45;pointer-events:none;}
+.msg{min-height:1.4em;text-align:center;font-size:14px;font-weight:700;color:#7ff0a8;}
+.otra{font-size:13.5px;color:var(--gris);text-align:center;}
+
+/* ───── Recibida ───── */
+.recibida{display:grid;gap:26px;margin-top:20px;}
+@media (min-width:820px){ .recibida{grid-template-columns:minmax(0,1fr) 380px;column-gap:44px;align-items:center;} }
+.hola{font-family:var(--f-script);font-weight:400;font-size:clamp(58px,15vw,96px);line-height:1.05;letter-spacing:0;margin:6px 0 4px;text-wrap:balance;
+  background:linear-gradient(180deg,#fff7dc 0%,#f7d27a 50%,#d89a2b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 22px rgba(244,193,77,.45));padding:.14em .12em .22em;margin-left:-.12em;}
+.invita{font-weight:800;font-size:clamp(20px,5.2vw,26px);line-height:1.3;color:#fff;text-wrap:balance;}
+.invita b{color:var(--rosa);}
+.cuando{margin:18px 0 22px;display:grid;gap:6px;}
+.cuando div{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15.5px;}
+.cuando svg{width:20px;height:20px;flex:none;color:var(--oro);}
+.aviso{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:14px 16px;border-radius:16px;font-size:14.5px;
+  background:rgba(255,79,163,.13);border:1.5px solid rgba(255,79,163,.35);}
+.aviso svg{width:22px;height:22px;flex:none;color:var(--rosa-claro);margin-top:1px;}
+.aviso b{color:#fff;}
+.mas{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;}
+.mas .boton{flex:1 1 auto;}
+.recibida .vista{grid-area:auto;width:min(100%,330px);position:static;}
+
+@media (prefers-reduced-motion:reduce){ .comprar::after{animation:none;display:none;} }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></symbol>
+  <symbol id="i-bajar" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-compartir" viewBox="0 0 24 24"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+</svg>
+
+<main class="marco">
+  <a class="cabeza" href="/"><img src="assets/logo.webp" width="46" height="46" alt=""><span><small>Escuela de Patín Artístico</small><b>Show EPA 2026</b></span></a>
+
+  <!-- ARMAR: la patinadora -->
+  <section id="armar" hidden aria-labelledby="t-armar">
+    <p class="ante">Para las patinadoras</p>
+    <h1 id="t-armar">Invitá a tu <span class="cursiva">familia</span></h1>
+    <p class="bajada">Escribí a quién querés invitar y tu nombre: se arma tu invitación al show para mandarla por WhatsApp.</p>
+    <div class="armado">
+      <form class="tarjeta datos" id="form" novalidate autocomplete="off">
+        <label for="para">¿A quién invitás?</label>
+        <input id="para" maxlength="40" placeholder="Ej.: Abuela Ana" enterkeyhint="next" autocapitalize="words">
+        <label for="de">¿Cómo te llamás?</label>
+        <input id="de" maxlength="30" placeholder="Ej.: Sofi" enterkeyhint="done" autocapitalize="words">
+        <p class="ayuda" style="margin-top:-6px">Con tu nombre o tu apodo alcanza.</p>
+      </form>
+      <figure class="vista"><img id="vista" alt="Vista previa de tu invitación" width="900" height="1980"><figcaption>Así le llega tu invitación</figcaption></figure>
+      <div class="acciones">
+        <p class="falta" id="falta">Escribí los dos nombres para mandarla.</p>
+        <a class="comprar wa" id="b-wa" href="#" target="_blank" rel="noopener" aria-disabled="true"><span><svg aria-hidden="true"><use href="#i-wa"/></svg>Mandar por WhatsApp</span><small>Le llega el enlace con tu invitación</small></a>
+        <div class="fila">
+          <button type="button" class="boton" id="b-compartir" aria-disabled="true" hidden><svg aria-hidden="true"><use href="#i-compartir"/></svg>Compartir imagen</button>
+          <a class="boton" id="b-bajar" href="#" download="invitacion-show-epa.jpg" aria-disabled="true"><svg aria-hidden="true"><use href="#i-bajar"/></svg>Descargar</a>
+          <button type="button" class="boton" id="b-copiar" aria-disabled="true"><svg aria-hidden="true"><use href="#i-link"/></svg>Copiar enlace</button>
+        </div>
+        <p class="msg" id="msg" role="status"></p>
+        <p class="otra">¿Querés invitar a alguien más? Cambiá el nombre y mandala de nuevo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECIBIDA: el familiar -->
+  <section id="recibida" hidden aria-labelledby="r-hola">
+    <div class="recibida">
+      <div>
+        <h1 class="hola" id="r-hola"></h1>
+        <p class="invita" id="r-invita"></p>
+        <div class="cuando">
+          <div><svg aria-hidden="true"><use href="#i-cal"/></svg><span>Domingo 13 de diciembre</span></div>
+          <div><svg aria-hidden="true"><use href="#i-reloj"/></svg><span id="r-hora">Show 20 h</span></div>
+          <div><svg aria-hidden="true"><use href="#i-pin"/></svg><span>Estadio Arena · Villa Carlos Paz</span></div>
+        </div>
+        <a class="comprar" id="r-comprar" href="/#entradas">Comprar mis entradas<small id="r-precio">Con QR al mail, al instante</small></a>
+        <p class="aviso" id="r-menores" hidden><svg aria-hidden="true"><use href="#i-info"/></svg><span><b>¿Quién paga entrada?</b> <span id="r-menores-txt"></span></span></p>
+        <div class="mas">
+          <a class="boton" id="r-bajar" href="#" download="invitacion-show-epa.jpg"><svg aria-hidden="true"><use href="#i-bajar"/></svg>Guardar la invitación</a>
+          <a class="boton" href="/">Conocé el show</a>
+        </div>
+      </div>
+      <figure class="vista"><img id="r-img" alt="" width="900" height="1980"></figure>
+    </div>
+    <p class="otra" style="margin-top:28px"><a href="/invitacion">¿Sos patinadora de EPA? Armá tu invitación</a></p>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const pesos = n => '$' + Number(n).toLocaleString('es-AR');
+// Los nombres: sin signos raros, espacios de más ni largos imposibles (el servidor hace lo mismo para la vista previa).
+const limpio = (s, max) => String(s || '').replace(/[\u0000-\u001f\u007f<>"`\\{}]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
+const mayuscula = s => s ? s[0].toLocaleUpperCase('es') + s.slice(1) : s;
+const q = new URLSearchParams(location.search);
+const PARA0 = limpio(q.get('para'), 40), DE0 = limpio(q.get('de'), 30);
+const RECIBIDA = Boolean(PARA0 && DE0);
+const frase = (de) => `${de} te invita a que seas parte del Show EPA`;
+const enlace = (para, de) => `${location.origin}/invitacion?para=${encodeURIComponent(para)}&de=${encodeURIComponent(de)}`;
+
+// ───── La invitación: el flyer del show (900×1600) y abajo una franja de noche con el saludo, en 900×1980 ─────
+const W = 900, H = 1980, FLYER_ALTO = 1600;
+const flyer = new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = 'assets/invitacion/flyer.jpg'; });
+const fuentes = txt => Promise.all([
+  document.fonts.load('110px "Great Vibes"', txt), document.fonts.load('800 42px Montserrat', txt), document.fonts.load('700 25px Montserrat', txt),
+]).catch(() => {});
+function estrella(g, x, y, r) {
+  g.save(); g.translate(x, y); g.beginPath();
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, l = i % 2 ? r * .28 : r; g.lineTo(Math.sin(a) * l, -Math.cos(a) * l); }
+  g.closePath(); g.shadowColor = 'rgba(255,220,140,.9)'; g.shadowBlur = r * 1.6; g.fillStyle = '#ffe7a6'; g.fill(); g.restore();
+}
+async function dibujar(para, de) {
+  const img = await flyer;
+  await fuentes(`Hola, ${para} ${frase(de)} Entradas ${location.host}`);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = '#050e45'; g.fillRect(0, 0, W, H);
+  g.drawImage(img, 0, 0, W, FLYER_ALTO);
+  // El pie del flyer (telón y reflejo, debajo de la fecha) se funde en la noche
+  let d = g.createLinearGradient(0, 1418, 0, FLYER_ALTO);
+  d.addColorStop(0, 'rgba(9,12,64,0)'); d.addColorStop(.55, 'rgba(9,12,64,.78)'); d.addColorStop(1, 'rgba(9,12,64,1)');
+  g.fillStyle = d; g.fillRect(0, 1418, W, FLYER_ALTO - 1418);
+  d = g.createLinearGradient(0, FLYER_ALTO, 0, H); d.addColorStop(0, '#090c40'); d.addColorStop(1, '#050e45');
+  g.fillStyle = d; g.fillRect(0, FLYER_ALTO, W, H - FLYER_ALTO);
+  // Una luz rosa detrás del saludo y unas estrellitas doradas
+  const luz = g.createRadialGradient(W / 2, 1650, 10, W / 2, 1650, 460);
+  luz.addColorStop(0, 'rgba(255,79,163,.30)'); luz.addColorStop(1, 'rgba(255,79,163,0)');
+  g.fillStyle = luz; g.fillRect(0, 1420, W, H - 1420);
+  for (const [x, y, r] of [[78, 1620, 13], [826, 1598, 16], [118, 1838, 8], [790, 1862, 10], [44, 1742, 6], [862, 1738, 7], [300, 1950, 5], [610, 1952, 5]]) estrella(g, x, y, r);
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  // "Hola, Abuela Ana" en cursiva dorada (más chica si el nombre es largo)
+  const hola = `Hola, ${para}`;
+  let t = 112; g.font = `${t}px "Great Vibes"`;
+  while (g.measureText(hola).width > 790 && t > 50) { t -= 3; g.font = `${t}px "Great Vibes"`; }
+  const oro = g.createLinearGradient(0, 1676 - t * .78, 0, 1676 + t * .12);
+  oro.addColorStop(0, '#fff7dc'); oro.addColorStop(.5, '#f7d27a'); oro.addColorStop(1, '#d89a2b');
+  g.save(); g.shadowColor = 'rgba(244,193,77,.6)'; g.shadowBlur = 26; g.fillStyle = oro; g.fillText(hola, W / 2, 1676); g.restore();
+  // "Sofi te invita a que seas parte del Show EPA": el nombre en rosa, en dos o tres renglones centrados
+  // ("Show EPA" va junto: que "EPA" no quede solo en el último renglón)
+  const palabras = [...de.split(' ').map(p => [p, '#ff7dbb']), ...['te', 'invita', 'a', 'que', 'seas', 'parte', 'del', 'Show EPA'].map(p => [p, '#ffffff'])];
+  let f = 44, renglones;
+  for (;;) {
+    g.font = `800 ${f}px Montserrat`;
+    const esp = g.measureText(' ').width;
+    renglones = [[]]; let ancho = 0;
+    for (const [p, col] of palabras) {
+      const w = g.measureText(p).width, r = renglones[renglones.length - 1];
+      if (r.length && ancho + esp + w > 780) { renglones.push([[p, col, w]]); ancho = w; }
+      else { r.push([p, col, w]); ancho += (r.length > 1 ? esp : 0) + w; }
+    }
+    if (renglones.length <= 3 || f <= 30) break;
+    f -= 2;
+  }
+  const esp = g.measureText(' ').width, paso = f * 1.3;
+  let y = 1768 + (renglones.length < 3 ? paso * .3 : 0);
+  g.textAlign = 'left';
+  for (const r of renglones) {
+    const total = r.reduce((a, [, , w]) => a + w, 0) + esp * (r.length - 1);
+    let x = (W - total) / 2;
+    for (const [p, col, w] of r) {
+      g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 10; g.fillStyle = col; g.fillText(p, x, y); g.restore();
+      x += w + esp;
+    }
+    y += paso;
+  }
+  // Dónde se compran las entradas
+  g.textAlign = 'center'; g.font = '700 25px Montserrat'; g.fillStyle = '#b8c2f2';
+  g.fillText(`Entradas en ${location.host}`, W / 2, 1938);
+  return new Promise(ok => c.toBlob(ok, 'image/jpeg', .9));
+}
+const archivoDe = para => 'invitacion-show-epa' + (para ? '-' + para.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : '') + '.jpg';
+
+// ───── Recibida: el familiar abre el enlace ─────
+if (RECIBIDA) {
+  const de = mayuscula(DE0);
+  document.title = `Hola, ${PARA0}: ${de} te invita al Show EPA`;
+  $('#r-hola').textContent = `Hola, ${PARA0}`;
+  $('#r-invita').append(Object.assign(document.createElement('b'), { textContent: de }), ' te invita a que seas parte del Show EPA ✦');
+  $('#r-img').alt = `Invitación al Show EPA: Hola, ${PARA0}. ${frase(de)}. Domingo 13 de diciembre, 20 h, Estadio Arena, Villa Carlos Paz.`;
+  $('#recibida').hidden = false;
+  dibujar(PARA0, de).then(b => {
+    const u = URL.createObjectURL(b);
+    $('#r-img').src = u; $('#r-bajar').href = u; $('#r-bajar').download = archivoDe(PARA0);
+  }).catch(() => { $('#r-img').src = 'assets/invitacion/flyer.jpg'; $('#r-bajar').hidden = true; });
+  fetch('/api/visita', { method: 'POST' }).catch(() => {});
+}
+
+// ───── Armar: la patinadora escribe los nombres y la manda ─────
+let BLOB = null, URL_IMG = null, turno = 0;
+async function actualizar() {
+  const para = limpio($('#para').value, 40), de = mayuscula(limpio($('#de').value, 30));
+  const listo = Boolean(para && de), yo = ++turno;
+  const b = await dibujar(para || 'Abuela Ana', de || 'Sofi').catch(() => null);
+  if (yo !== turno || !b) return;   // ya escribió otra cosa: vale el último dibujo
+  if (URL_IMG) URL.revokeObjectURL(URL_IMG);
+  BLOB = b; URL_IMG = URL.createObjectURL(b);
+  $('#vista').src = URL_IMG;
+  for (const el of ['#b-wa', '#b-compartir', '#b-bajar', '#b-copiar']) $(el).setAttribute('aria-disabled', listo ? 'false' : 'true');
+  $('#falta').hidden = listo; $('#msg').textContent = '';
+  $('#vista').alt = listo ? `Tu invitación: Hola, ${para}. ${frase(de)}.` : 'Vista previa de la invitación, con nombres de ejemplo';
+  if (!listo) return;
+  const url = enlace(para, de);
+  $('#b-wa').href = 'https://wa.me/?text=' + encodeURIComponent(`¡Hola, ${para}! ${frase(de)} 💖\nMirá tu invitación: ${url}`);
+  $('#b-bajar').href = URL_IMG; $('#b-bajar').download = archivoDe(para);
+}
+if (!RECIBIDA) {
+  $('#armar').hidden = false;
+  if (PARA0) $('#para').value = PARA0;
+  if (DE0) $('#de').value = DE0;
+  let espera;
+  for (const el of [$('#para'), $('#de')]) el.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(actualizar, 180); });
+  $('#para').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); $('#de').focus(); } });
+  $('#form').addEventListener('submit', ev => { ev.preventDefault(); document.activeElement.blur(); });
+  actualizar();
+  // Compartir la imagen (el celular ofrece WhatsApp, estados, etc.). Si el navegador no puede, no aparece.
+  const prueba = new File([''], 'x.jpg', { type: 'image/jpeg' });
+  if (navigator.canShare?.({ files: [prueba] })) {
+    $('#b-compartir').hidden = false; $('#b-compartir').style.gridColumn = '1 / -1';
+    $('#b-compartir').addEventListener('click', async () => {
+      const para = limpio($('#para').value, 40), de = mayuscula(limpio($('#de').value, 30));
+      if (!para || !de || !BLOB) return;
+      try { await navigator.share({ files: [new File([BLOB], archivoDe(para), { type: 'image/jpeg' })], text: `¡Hola, ${para}! ${frase(de)} 💖 ${enlace(para, de)}` }); }
+      catch (e) { if (e.name !== 'AbortError') $('#msg').textContent = 'No se pudo compartir: probá con «Descargar».'; }
+    });
+  }
+  // Sin los dos nombres, los botones no hacen nada (tampoco con el teclado)
+  document.addEventListener('click', ev => { if (ev.target.closest('[aria-disabled="true"]')) { ev.preventDefault(); $('#falta').hidden = false; $('#para').value.trim() ? $('#de').focus() : $('#para').focus(); } }, true);
+  $('#b-copiar').addEventListener('click', async () => {
+    const para = limpio($('#para').value, 40), de = mayuscula(limpio($('#de').value, 30));
+    if (!para || !de) return;
+    try { await navigator.clipboard.writeText(enlace(para, de)); $('#msg').textContent = 'Enlace copiado: pegalo en un chat.'; }
+    catch { prompt('Copiá el enlace:', enlace(para, de)); }
+  });
+  $('#b-bajar').addEventListener('click', () => { setTimeout(() => { $('#msg').textContent = 'Listo: la imagen quedó en tus descargas.'; }, 300); });
+}
+
+// ───── Precio, horario, quién paga y el botón de compra (de /api/config) ─────
+fetch('/api/config').then(r => r.json()).then(c => {
+  if (c.sitio?.menores) { $('#r-menores-txt').textContent = c.sitio.menores; $('#r-menores').hidden = false; }
+  const e = c.eventos?.[0]; if (!e) return;
+  if (e.hora) $('#r-hora').textContent = (e.puertas ? `Puertas ${e.puertas} · ` : '') + `Show ${e.hora.replace(/:00$/, '')} h`;
+  const tipos = Object.values(e.tipos || {});
+  if (e.vendible && tipos.length) {
+    const t = tipos.reduce((a, b) => (b.final < a.final ? b : a));
+    $('#r-comprar').href = `/comprar?evento=${encodeURIComponent(e.id)}`;
+    $('#r-precio').textContent = (tipos.length > 1 ? 'Desde ' : '') + (c.sitio?.desgloseServicio ? `${pesos(t.precio)} + ${pesos(t.final - t.precio)} de servicio` : pesos(t.final));
+  } else { $('#r-comprar').firstChild.textContent = 'Ver las entradas'; }
+}).catch(() => {});
+</script>
+<script src="soporte.js"></script>
+</body>
+</html>

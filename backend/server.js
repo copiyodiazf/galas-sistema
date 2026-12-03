@@ -206,6 +206,22 @@ const PORTADA = readFileSync(existsSync(PORTADA_TEMA) ? PORTADA_TEMA : join(FRON
   .replaceAll('%%URL%%', escAttr(FRONTEND_URL))
 app.get(['/', '/index.html'], (_req, res) => { res.set('Cache-Control', 'no-cache'); res.type('html').send(PORTADA) })
 
+// Invitación para la familia (EPA, 03/12/2026, idea de una profe): si el tema trae invitacion.html y la ficha
+// "invitacion", /invitacion arma la invitación (la patinadora pone a quién invita y su nombre) y
+// /invitacion?para=…&de=… es la que abre el familiar. El título de la vista previa de WhatsApp sale ya armado
+// ("Hola, Abuela Ana: Sofi te invita…"). No se guarda nada: los nombres viajan solo en el enlace.
+const INVITACION_TEMA = join(TEMA_DIR, 'invitacion.html')
+const INVITACION = SITIO.invitacion && existsSync(INVITACION_TEMA) ? readFileSync(INVITACION_TEMA, 'utf8').replaceAll('%%URL%%', () => escAttr(FRONTEND_URL)) : null
+const nombreInvitacion = (s, max) => String(Array.isArray(s) ? s[0] : s ?? '').replace(/[\u0000-\u001f\u007f<>"`\\{}]/g, '').replace(/\s+/g, ' ').trim().slice(0, max)
+if (INVITACION) app.get('/invitacion', (req, res) => {
+  const para = nombreInvitacion(req.query.para, 40), de0 = nombreInvitacion(req.query.de, 30)
+  const de = de0 && de0[0].toLocaleUpperCase('es') + de0.slice(1)   // "sofi te invita…" → "Sofi te invita…", como en la página
+  const titulo = para && de ? SITIO.invitacion.saludo.replaceAll('{para}', () => para).replaceAll('{de}', () => de) : SITIO.invitacion.titulo
+  const url = FRONTEND_URL + '/invitacion' + (para && de ? `?para=${encodeURIComponent(para)}&de=${encodeURIComponent(de)}` : '')
+  res.set('Cache-Control', 'no-cache')
+  res.type('html').send(INVITACION.replaceAll('%%TITULO%%', () => escAttr(titulo)).replaceAll('%%DESCRIPCION%%', () => escAttr(SITIO.invitacion.descripcion)).replaceAll('%%URL_INVITACION%%', () => escAttr(url)))
+})
+
 // La página y sus archivos. Las fotos casi no cambian: caché de un día. El HTML, siempre fresco.
 // Primero los del tema del cliente (logo, fotos, colores); si no los tiene, los del molde.
 const cacheEstatico = { setHeaders(res, ruta) {

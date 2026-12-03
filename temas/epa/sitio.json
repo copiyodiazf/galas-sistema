@@ -14,6 +14,14 @@
   },
   "ayudaWhatsapp": "5493854414082",
   "soporteWhatsapp": true,
+  "_menores": "José, 03/12/2026: en ningún lado se aclaraba. Sale en Entradas, en las preguntas frecuentes, en la compra (al lado de «¿Cuántas entradas?») y en la invitación.",
+  "menores": "Las patinadoras no pagan entrada. El público paga desde los 10 años: los menores de 10 no pagan.",
+  "invitacion": {
+    "_ayuda": "Idea de una profe (José, 03/12/2026): la patinadora entra a /invitacion, pone a quién invita y su nombre, y manda por WhatsApp el enlace o la imagen (el flyer de assets/invitacion/flyer.jpg con el saludo abajo; la página es temas/epa/invitacion.html). /invitacion?para=…&de=… es la que abre el familiar: el saludo, la invitación y el botón para comprar. No se guarda nada: los nombres van solo en el enlace. \"saludo\" es el título de la vista previa de WhatsApp ({para} y {de} son los nombres).",
+    "titulo": "Invitá a tu familia al Show EPA",
+    "saludo": "Hola, {para}: {de} te invita a que seas parte del Show EPA",
+    "descripcion": "Domingo 13 de diciembre, 20 h · Estadio Arena, Villa Carlos Paz. Tocá para ver tu invitación y sacar tus entradas."
+  },
   "familiaDe": {
     "_ayuda": "Pedido de las profes (José, 03/12/2026): en la compra, antes de pasar a Chytapay, la familia dice de qué patinadora es. Se guarda en cada compra y sale en el panel (Operaciones, búsqueda, detalle) y en la planilla.",
     "etiqueta": "¿De qué patinadora son familiares?",
