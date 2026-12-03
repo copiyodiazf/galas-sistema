@@ -133,6 +133,12 @@ body.con-sala .marco{max-width:820px;}
       <label for="dni">DNI</label>
       <input id="dni" name="dni" inputmode="numeric" autocomplete="off" maxlength="9" required>
       <p class="ayuda">Con tu email y tu DNI recuperás las entradas si se te pierde el mail.</p>
+      <!-- De qué patinadora son familia (sitio.json → "familiaDe"; EPA, 03/12/2026): sin eso en la ficha, no aparece -->
+      <div id="caja-familia" hidden>
+        <label for="familia" id="familia-et"></label>
+        <input id="familia" name="familia" autocomplete="off" maxlength="120">
+        <p class="ayuda" id="familia-ayuda" hidden></p>
+      </div>
     </section>
 
     <section class="tarjeta">
@@ -581,6 +587,11 @@ $('#compra').addEventListener('submit', async ev => {
   if (datos.nombre.length < 3) { $('#nombre').focus(); return error('Falta tu nombre y apellido.'); }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(datos.email)) { $('#email').focus(); return error('Revisá el email: ahí te llegan las entradas.'); }
   if (datos.dni.length < 7) { $('#dni').focus(); return error('Revisá el DNI (solo números).'); }
+  const FAM = CFG?.sitio?.familiaDe;
+  if (FAM) {
+    datos.familiaDe = $('#familia').value.trim();
+    if (FAM.obligatorio && datos.familiaDe.length < 2) { $('#familia').focus(); return error(`Completá: ${FAM.etiqueta}`); }
+  }
   const b = $('#pagar');
   b.disabled = true; b.textContent = 'Preparando el pago…';
   try {
@@ -630,6 +641,12 @@ fetch('/api/config').then(r => r.json()).then(c => {
     $('#compra').style.display = 'none'; $('#cerrada').style.display = 'block'; return;
   }
   if (c.sandbox) $('#sandbox').hidden = false;
+  const fam = c.sitio.familiaDe;
+  if (fam) {
+    $('#familia-et').textContent = fam.etiqueta; $('#familia').placeholder = fam.ejemplo || ''; $('#familia').required = fam.obligatorio;
+    if (fam.ayuda) { $('#familia-ayuda').textContent = fam.ayuda; $('#familia-ayuda').hidden = false; }
+    $('#caja-familia').hidden = false;
+  }
   if (EN_APP) { $('#en-app').hidden = false; $('#en-app-sala').hidden = false; }
   if (c.apartarMinutos) $('#min-apartado').textContent = ` ${c.apartarMinutos} minutos`;
   EV = lista.find(e => e.id === pedidoEvento) || (lista.length === 1 ? lista[0] : null);

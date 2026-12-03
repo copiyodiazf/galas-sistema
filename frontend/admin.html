@@ -402,6 +402,7 @@ const PUEDE_REENVIAR = () => ['admin', 'venta', 'organizador'].includes(S.rol); 
 let PEST = null;
 async function cargarCfg() {
   CFG = await api('/api/admin/config');
+  if (CFG.familiaDe) $('#buscar').placeholder = `Buscar por DNI, email, nombre, ${CFG.familiaDe.toLowerCase()} o número de compra (en todas las fechas)`;
   if (!evElegido()) EVA = CFG.actual || CFG.eventos[0]?.id || null;
   $('#sel-evento').innerHTML = CFG.eventos.map(e => `<option value="${esc(e.id)}"${e.id === EVA ? ' selected' : ''}>${fCorta(e.fecha)} · ${esc(e.nombre)}${e.pasado ? ' (pasada)' : ''}</option>`).join('')
     || '<option value="">Todavía no hay fechas: cargalas en Cartelera</option>';
@@ -512,15 +513,17 @@ function pintarVentas(lista, titulo) {
   // Columnas que solo sirven con varias fechas o varios tipos de entrada; "Pagó desde" = quién transfirió (Chytapay).
   const variasFechas = (CFG?.eventos.length || 0) > 1, variosTipos = new Set(lista.map(o => o.tipoNombre)).size > 1;
   const conButacas = lista.some(o => o.butacas), conCuenta = Boolean(CFG?.dosCuentas);
-  $('#v-cabeza').innerHTML = `<tr><th>Compra</th>${variasFechas ? '<th>Fecha</th>' : ''}${variosTipos ? '<th>Entrada</th>' : ''}<th>Nombre</th><th>DNI</th>
+  // De qué patinadora es familia (EPA, 03/12/2026): solo si la ficha pide el dato
+  const conFamilia = Boolean(CFG?.familiaDe);
+  $('#v-cabeza').innerHTML = `<tr><th>Compra</th>${variasFechas ? '<th>Fecha</th>' : ''}${variosTipos ? '<th>Entrada</th>' : ''}<th>Nombre</th><th>DNI</th>${conFamilia ? `<th>${esc(CFG.familiaDe)}</th>` : ''}
     <th class="n">Cant.</th>${conButacas ? '<th>Butacas</th>' : ''}<th class="n">Total</th><th>Pagó desde</th>${conCuenta ? '<th>Cuenta</th>' : ''}<th>Estado</th><th>Ingresó</th></tr>`;
   $('#v-filas').innerHTML = lista.map((o, i) => {
     const e = estadoDe(o), [txt, clase] = ESTADOS[e];
     const desde = o.metodo === 'punto' ? 'punto: ' + o.vendedor : o.metodo === 'cortesia' ? '—' : (o.pagador || (e === 'pagada' ? 'transferencia' : '—'));
     return `<tr class="click" onclick="verOrden(${i})"><td>${fecha(e === 'pagada' ? o.fecha : o.creada || o.fecha)}</td>${variasFechas ? `<td>${fCorta(o.eventoFecha)}</td>` : ''}${variosTipos ? `<td>${etq(o.tipoNombre)}</td>` : ''}
-      <td>${esc(o.nombre)}</td><td>${esc(o.dni || '')}</td><td class="n">${o.cantidad}</td>${conButacas ? `<td>${esc(o.butacas || '')}</td>` : ''}<td class="n">${pesos(o.total)}</td><td>${esc(desde)}</td>${conCuenta ? `<td>${o.cuenta || '—'}</td>` : ''}
+      <td>${esc(o.nombre)}</td><td>${esc(o.dni || '')}</td>${conFamilia ? `<td>${esc(o.familiaDe || '—')}</td>` : ''}<td class="n">${o.cantidad}</td>${conButacas ? `<td>${esc(o.butacas || '')}</td>` : ''}<td class="n">${pesos(o.total)}</td><td>${esc(desde)}</td>${conCuenta ? `<td>${o.cuenta || '—'}</td>` : ''}
       <td><span class="etq ${clase}">${txt}</span></td><td>${['pagada', 'cortesia'].includes(e) ? `${o.ingresadas}/${o.cantidad}` : ''}</td></tr>`;
-  }).join('') || '<tr><td colspan="11" class="ayuda">Sin resultados.</td></tr>';
+  }).join('') || '<tr><td colspan="12" class="ayuda">Sin resultados.</td></tr>';
 }
 // Operaciones de la fecha elegida, filtradas por estado (con la cantidad de cada uno en los botones).
 let FILTRO = 'pagada';
@@ -556,7 +559,7 @@ async function verOrden(i) {
   $('#mq-msg').hidden = !pagada;
   if (!pagada) {
     $('#mq-tit').textContent = `${o.nombre} · ${o.cantidad} entrada${o.cantidad > 1 ? 's' : ''} · ${pesos(o.total)}`;
-    $('#mq-sub').textContent = `${ESTADOS[estadoDe(o)][0]} · empezó la compra el ${fecha(o.creada || o.fecha)} · DNI ${o.dni || '—'}`;
+    $('#mq-sub').textContent = `${ESTADOS[estadoDe(o)][0]} · empezó la compra el ${fecha(o.creada || o.fecha)} · DNI ${o.dni || '—'}${o.familiaDe ? ` · ${CFG?.familiaDe || 'Familia de'}: ${o.familiaDe}` : ''}`;
     const e = estadoDe(o);
     $('#mq-qrs').innerHTML = `<p class="ayuda" style="text-align:left">${e === 'pagando' ? 'Todavía está a tiempo de transferir: si paga, la entrada sale sola.'
       : e === 'retenida' ? `Pasó la hora y no llegó la transferencia. Sus butacas (<b>${esc(o.butacas || '')}</b>) siguen guardadas a su nombre: si la plata entra, la entrada sale sola con esas mismas. Si ya hablaste con la familia y no va a pagar, liberalas. Antes mirá "Transferencias sin asignar" (Herramientas) por si pagó desde otra cuenta.`
@@ -569,7 +572,7 @@ async function verOrden(i) {
   try {
     const d = await api('/api/admin/orden/' + encodeURIComponent(o.id) + '/qrs');
     $('#mq-tit').textContent = `${d.eventoNombre} · ${d.tipoNombre} · ${d.cantidad}`;
-    $('#mq-sub').textContent = `${d.cuando} · ${d.nombre} · ${d.email} · DNI ${d.dni || '—'}${o.pagador ? ' · pagó: ' + o.pagador : ''}`;
+    $('#mq-sub').textContent = `${d.cuando} · ${d.nombre} · ${d.email} · DNI ${d.dni || '—'}${o.familiaDe ? ` · ${CFG?.familiaDe || 'Familia de'}: ${o.familiaDe}` : ''}${o.pagador ? ' · pagó: ' + o.pagador : ''}`;
     $('#mq-qrs').innerHTML = d.qrs.map(q => `<div class="qr-mini"><img src="${esc(q.url)}" alt="">${q.butaca ? `<b>${esc(q.butaca)}</b><br>` : ''}${q.indice} de ${d.cantidad}${q.usado ? ' · ya entró' : ''}</div>`).join('');
     $('#mq-email').value = d.email; $('#mq-msg').innerHTML = ''; $('#mq-ing-msg').innerHTML = '';
     $('#m-qr').classList.add('abierto');

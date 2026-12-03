@@ -10,6 +10,9 @@ const Orden = sequelize.define('Orden', {
   nombre:    { type: DataTypes.STRING, allowNull: false },
   email:     { type: DataTypes.STRING, allowNull: false },
   dni:       { type: DataTypes.STRING, allowNull: true },
+  // De qué patinadora (alumna) es familia el que compra, si la ficha pide el dato (sitio.json → "familiaDe"; EPA,
+  // 03/12/2026: las profes quieren saber de dónde viene cada compra). Texto libre, como lo escribe la familia.
+  familiaDe: { type: DataTypes.STRING(120), allowNull: true },
   // chytapay = online · punto = venta física (la carga un vendedor, al mismo precio final)
   // cortesia / prueba = no son venta
   metodo:    { type: DataTypes.STRING, defaultValue: 'chytapay' },

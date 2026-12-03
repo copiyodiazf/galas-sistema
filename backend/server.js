@@ -482,7 +482,11 @@ function validarCompra(body, { maximo = MAX_ENTRADAS, online = true } = {}) {
   if (nombre.length > 80 || !/^[\p{L}][\p{L}\p{M} '’.-]*$/u.test(nombre)) return { error: 'Revisá el nombre: solo letras y espacios.' }
   if (email.length > 120 || !/^[^\s@<>"'`]+@[^\s@<>"'`]+\.[^\s@<>"'`]{2,}$/.test(email)) return { error: 'Revisá el email: ahí te llegan las entradas.' }
   if (dni.length < 7 || dni.length > 9) return { error: 'Revisá el DNI (solo números).' }
-  return { evento: ev.id, tipo: t.id, cantidad, nombre, email, dni, precio: precioVigente(t), ...(butacas ? { butacas: butacas.join(',') } : {}) }
+  // De qué patinadora son familia (si la ficha lo pide): obligatorio en la compra online; en la boletería, si lo cargan.
+  const campo = SITIO.familiaDe
+  const familiaDe = campo ? String(body.familiaDe || '').trim().replace(/\s+/g, ' ').replace(/[<>"`]/g, '').slice(0, 120) : ''
+  if (campo && online && campo.obligatorio && familiaDe.length < 2) return { error: `Completá: ${campo.etiqueta}` }
+  return { evento: ev.id, tipo: t.id, cantidad, nombre, email, dni, precio: precioVigente(t), ...(familiaDe ? { familiaDe } : {}), ...(butacas ? { butacas: butacas.join(',') } : {}) }
 }
 // Las butacas que pide la página o el panel: que existan, que no se repitan y que sean todas del mismo tipo
 // (una compra es de un solo tipo de entrada: las de otra zona, con otro precio, se compran aparte).
@@ -921,6 +925,8 @@ app.post('/api/orders', rateLimit({ windowMs: 60000, max: COMPRAS_IP_MINUTO }), 
     const cliente = clienteValido(req.body?.cliente)
     const previa = await compraParaRetomar(v)
     if (previa) {
+      // Retoma la misma compra: si corrigió de qué patinadora son familia, se guarda lo último que escribió
+      if (v.familiaDe && v.familiaDe !== previa.familiaDe) await previa.update({ familiaDe: v.familiaDe })
       const minutos = Math.max(1, Math.floor((new Date(previa.createdAt).getTime() + RESERVA_MINUTOS * 60000 - Date.now()) / 60000))
       if (cliente) APARTADAS.soltarTodas(v.evento, cliente)
       console.log(`🔁 Compra retomada: ${previa.id} · ${pesos(previa.total)}`)
@@ -1225,7 +1231,7 @@ const filaOrden = (o, ingresos = {}) => {
   return {
     id: o.id, metodo: o.metodo, vendedor: o.vendedor, cobro: o.cobro, evento: o.evento, eventoNombre: ev?.nombre || o.evento,
     eventoFecha: ev?.fecha || '', tipo: o.tipo, tipoNombre: tipoDe(ev, o.tipo)?.corto || o.tipo,
-    nombre: o.nombre, email: o.email, dni: o.dni, cantidad: o.cantidad,
+    nombre: o.nombre, email: o.email, dni: o.dni, cantidad: o.cantidad, familiaDe: o.familiaDe || null,
     butacas: o.butacas ? resumenButacas(SALA, butacasDe(o)) : null,
     subtotal: o.subtotal, cargo: o.cargo, total: o.total, estado: o.estado,
     fecha: o.pagadaEn || o.createdAt, creada: o.createdAt, medioPago: o.medioPago, pagador: o.pagador,
@@ -1358,7 +1364,7 @@ app.get('/api/admin/buscar', requireAuth(['admin', 'control', 'venta', 'organiza
     const q = String(req.query.q || '').trim()
     if (q.length < 3) return res.json({ ordenes: [] })
     const like = { [Op.like]: `%${q}%` }
-    const donde = /^\d{6,9}$/.test(q) ? { dni: q } : { [Op.or]: [{ email: like }, { nombre: like }, { id: like }] }
+    const donde = /^\d{6,9}$/.test(q) ? { dni: q } : { [Op.or]: [{ email: like }, { nombre: like }, { id: like }, ...(SITIO.familiaDe ? [{ familiaDe: like }] : [])] }
     const ordenes = await Orden.findAll({ where: { ...donde, estado: { [Op.in]: ['pagada', 'reversada'] }, metodo: sinCortesias(req) }, order: [['createdAt', 'DESC']], limit: 40 })
     const ing = await ingresosDe(ordenes.map(o => o.id))
     res.json({ ordenes: ordenes.map(o => filaOrden(o, ing)) })
@@ -1374,7 +1380,7 @@ app.get('/api/admin/exportar', requireAuth(ORGANIZACION), async (req, res) => {
     const ev = eventoDe(req.query.evento)
     const ordenes = await Orden.findAll({ where: { estado: 'pagada', metodo: sinCortesias(req), ...(ev ? { evento: ev.id } : {}) }, order: [['pagadaEn', 'ASC']] })
     const ing = await ingresosDe(ordenes.map(o => o.id))
-    const cols = ['id', 'fecha', 'eventoFecha', 'eventoNombre', 'tipoNombre', 'cantidad', ...(SALA ? ['butacas'] : []), 'nombre', 'email', 'dni', 'metodo', 'vendedor', 'cobro', 'pagador', 'operacion', ...(DOS_CUENTAS ? ['cuenta'] : []), 'subtotal', 'cargo', 'total', 'ingresadas']
+    const cols = ['id', 'fecha', 'eventoFecha', 'eventoNombre', 'tipoNombre', 'cantidad', ...(SALA ? ['butacas'] : []), 'nombre', 'email', 'dni', ...(SITIO.familiaDe ? ['familiaDe'] : []), 'metodo', 'vendedor', 'cobro', 'pagador', 'operacion', ...(DOS_CUENTAS ? ['cuenta'] : []), 'subtotal', 'cargo', 'total', 'ingresadas']
     const celda = v => `"${String(v ?? '').replace(/"/g, '""')}"`
     const filas = ordenes.map(o => { const f = filaOrden(o, ing); f.fecha = new Date(f.fecha).toISOString(); return cols.map(c => celda(f[c])).join(';') })
     res.set('Content-Type', 'text/csv; charset=utf-8')
@@ -1958,6 +1964,7 @@ app.get('/api/admin/config', requireAuth(['admin', 'control', 'venta', 'organiza
   res.json({ cargoPuntoPct: CARGO_PUNTO_PCT, actual: eventoActual()?.id || null, sandbox: !chytapayEsProduccion(), precioIncluyeCargo: SITIO.precioIncluyeCargo, modo: SITIO.modo,
     sala: SITIO.sala || null, cortesias: veCortesias(req),   // si este usuario emite y ve las cortesías
     dosCuentas: Boolean(DOS_CUENTAS),
+    familiaDe: SITIO.familiaDe ? SITIO.familiaDe.columna : null,   // la columna "Patinadora" en Operaciones
     // unidadPunto: lo que cobra la boletería por entrada hoy (mismo cálculo que el servidor).
     eventos: [...EVENTOS.values()].map(e => ({ id: e.id, nombre: e.nombre, fecha: e.fecha, cuando: cuandoDe(e), pasado: !noPaso(e), ...(SALA ? { numerada: usaSala(e) } : {}),
       tipos: e.tipos.map(t => ({ ...t, unidadPunto: finalDe(precioVigente(t), CARGO_PUNTO_PCT) })) })) })

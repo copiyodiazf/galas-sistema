@@ -125,6 +125,16 @@ function cronogramaDe(c) {
   return { titulo: limpio(c.titulo, 80) || 'Cronograma del show', bloques }
 }
 
+// Campo "de qué patinadora son familia" en la compra (EPA, 03/12/2026: las profes quieren saber de dónde viene cada
+// compra). { "etiqueta": "¿De qué patinadora son familiares?", "ayuda": "…", "ejemplo": "Ej.: Sofía Pérez",
+// "obligatorio": true, "columna": "Patinadora" } — "columna" es como se llama en el panel y en la planilla.
+// Sin etiqueta, la compra no lo pide.
+function familiaDeCampo(f) {
+  const etiqueta = limpio(f?.etiqueta, 80)
+  if (!etiqueta) return null
+  return { etiqueta, ayuda: limpio(f.ayuda, 200) || null, ejemplo: limpio(f.ejemplo, 60) || null, obligatorio: f.obligatorio !== false, columna: limpio(f.columna, 30) || 'Familia de' }
+}
+
 // Croquis del lugar (EPA, 27/11/2026): la imagen va en el mail de bienvenida, después del cronograma, y lleva a la
 // sección #croquis de la página (donde está animado). { "titulo", "texto", "imagen": "assets/croquis/croquis-mail.jpg" }
 // La imagen, JPG o PNG (Outlook no muestra WebP) y dentro de la carpeta del tema.
@@ -231,6 +241,7 @@ export function leerSitio(archivo = process.env.SITIO_ARCHIVO || 'sitio.json') {
       ayudaWhatsapp: String(s.ayudaWhatsapp || '').replace(/\D/g, ''), menores: limpio(s.menores, 200),
       // true = botón de WhatsApp fijo en las pantallas de compra, pago y Mis entradas (frontend/soporte.js; EPA, 02/12/2026)
       soporteWhatsapp: s.soporteWhatsapp === true,
+      familiaDe: familiaDeCampo(s.familiaDe),
       // "gala" = un solo evento: la portada lo muestra en grande. "cartelera" = lista de fechas.
       modo: s.modo === 'gala' ? 'gala' : 'cartelera',
       // true = los precios de la ficha son lo que PAGA el público, con el cargo adentro (la academia

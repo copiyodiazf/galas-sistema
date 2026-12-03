@@ -14,6 +14,14 @@
   },
   "ayudaWhatsapp": "5493854414082",
   "soporteWhatsapp": true,
+  "familiaDe": {
+    "_ayuda": "Pedido de las profes (José, 03/12/2026): en la compra, antes de pasar a Chytapay, la familia dice de qué patinadora es. Se guarda en cada compra y sale en el panel (Operaciones, búsqueda, detalle) y en la planilla.",
+    "etiqueta": "¿De qué patinadora son familiares?",
+    "ejemplo": "Nombre y apellido",
+    "ayuda": "Así la escuela sabe de dónde viene cada compra. Si son de varias, ponelas todas; si no son familiares de ninguna, poné «Ninguna».",
+    "obligatorio": true,
+    "columna": "Patinadora"
+  },
   "mail": {
     "_ayuda": "Colores del mail de las entradas: los del logo oficial (azul francia, rosa y el dorado de las estrellitas) sobre la noche azul de la página.",
     "encabezado": "#050e45",
