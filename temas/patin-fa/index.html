@@ -274,36 +274,37 @@ footer .redes{margin-top:4px;}
   border:1px solid rgba(255,255,255,.12);border-radius:99px;padding:10px 16px;cursor:pointer;}
 @media (max-width:720px){.lugar{grid-template-columns:1fr;}.escuela{grid-template-columns:1fr;}.escuela img{width:96px;}}
 
-/* Croquis del club (Flor, 04/12/2026): su dibujo redibujado en 3D y animado (assets/croquis/croquis.js) */
-.croquis-marco{position:relative;margin-top:22px;border-radius:22px;overflow:hidden;background:#2a2342;border:1px solid rgba(255,255,255,.1);
+/* Croquis del club (Flor, 04/12/2026): su dibujo redibujado en 3D y animado (assets/croquis/croquis.js). Cada sector con
+   su nombre en letras (José, 05/12: sin números); abajo, los avisos con asteriscos: qué no se puede, qué sí y qué tener en cuenta. */
+.croquis-marco{position:relative;margin-top:22px;border-radius:22px;overflow:hidden;background:#2b2444;border:1px solid rgba(255,255,255,.1);
   box-shadow:0 24px 60px rgba(0,0,0,.45);}
 .croquis-marco canvas{display:block;width:100%;height:auto;cursor:pointer;}
-.croquis-numeros{position:absolute;inset:0;pointer-events:none;}
-.croquis-num{position:absolute;translate:-50% -50%;pointer-events:auto;display:inline-flex;align-items:center;gap:6px;height:30px;min-width:30px;
-  justify-content:center;padding:0 8px;border-radius:99px;font:800 14px var(--f);color:#1a0f33;background:var(--c,#fff);border:2px solid #fff;
-  box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:pointer;white-space:nowrap;transition:scale .2s;}
-.croquis-num span{display:none;font-weight:600;font-size:13px;}
-.croquis-num[aria-pressed="true"]{scale:1.12;z-index:2;}
-.croquis-num[aria-pressed="true"] span{display:inline;}
-.croquis-num:focus-visible{outline:3px solid #fff;outline-offset:2px;}
-.croquis-num[style*="#ff4a3d"]{color:#fff;}
-@media (max-width:600px){ .croquis-num{height:22px;min-width:22px;padding:0 5px;font-size:11.5px;border-width:1.5px;} .croquis-num span{font-size:11.5px;} }
-.reglas-club{margin-top:14px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--fuego) 12%,transparent);
-  border:1.5px solid color-mix(in srgb,var(--fuego) 55%,transparent);}
-.reglas-club b{display:block;color:#ffb3ab;font-size:15px;}
-.reglas-club ul{list-style:none;display:grid;gap:7px;margin-top:8px;}
-.reglas-club li{display:flex;gap:10px;align-items:flex-start;font-size:15px;}
-.reglas-club li i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--fuego);color:#fff;font-style:normal;font-weight:800;font-size:12.5px;}
-.croquis-refs{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:6px;margin-top:14px;}
-.croquis-refs button{width:100%;height:100%;display:flex;align-items:center;gap:10px;text-align:left;font:600 14.5px var(--f);color:var(--tinta);line-height:1.25;
-  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:8px 10px;cursor:pointer;transition:background .2s,border-color .2s;}
-.croquis-refs i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-style:normal;font-weight:800;font-size:13px;color:#1a0f33;background:var(--c);}
-.croquis-refs .regla i{color:#fff;}
-.croquis-refs small{display:block;font-weight:400;font-size:12.5px;color:var(--gris);}
-.croquis-refs .regla small{color:#ff9b92;}
-.croquis-refs button[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 20%,transparent);border-color:var(--c);}
-.croquis-refs button:focus-visible{outline:2px solid #fff;outline-offset:2px;}
-@media (max-width:600px){ .croquis-refs{grid-template-columns:1fr 1fr;} .croquis-refs button{font-size:13px;gap:8px;padding:7px 8px;} .croquis-refs i{width:24px;height:24px;font-size:12px;} .croquis-refs small{font-size:11.5px;} }
+.croquis-mapa{position:relative;}
+.croquis-rotulos{position:absolute;inset:0;pointer-events:none;}
+.croquis-rotulo{position:absolute;translate:-50% -50%;pointer-events:auto;font:800 12px/1 var(--f);letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;
+  color:#1a0f33;background:#fff;border:2px solid var(--c);border-radius:99px;padding:6px 11px 5px;cursor:pointer;
+  box-shadow:0 5px 14px rgba(10,5,25,.55);transition:scale .2s,background .2s,color .2s;}
+.croquis-rotulo[data-tipo="no"]{background:var(--fuego);color:#fff;border-color:#fff;}
+.croquis-rotulo[aria-pressed="true"]{scale:1.14;z-index:2;background:var(--c);color:#1a0f33;border-color:#fff;}
+.croquis-rotulo[data-tipo="no"][aria-pressed="true"]{color:#fff;}
+.croquis-rotulo:focus-visible{outline:3px solid #fff;outline-offset:2px;}
+@media (hover:hover){ .croquis-rotulo:hover{scale:1.08;} }
+@media (max-width:600px){ .croquis-rotulo{font-size:8.6px;letter-spacing:.04em;padding:4px 7px 3px;border-width:1.5px;border-radius:9px;
+  white-space:normal;width:max-content;max-width:11em;text-align:center;line-height:1.15;} }
+.croquis-nota{position:absolute;left:10px;right:10px;bottom:10px;z-index:3;margin:0;padding:10px 14px;border-radius:14px;font-size:14.5px;line-height:1.35;
+  background:rgba(18,11,36,.9);backdrop-filter:blur(6px);border:1.5px solid rgba(207,168,242,.45);box-shadow:0 10px 30px rgba(0,0,0,.45);}
+.croquis-nota b{text-transform:uppercase;letter-spacing:.06em;margin-right:4px;color:var(--quinto);}
+.croquis-nota[data-tipo="no"]{border-color:var(--fuego);} .croquis-nota[data-tipo="no"] b{color:#ff9b92;}
+.croquis-nota[data-tipo="si"]{border-color:var(--tierra);} .croquis-nota[data-tipo="si"] b{color:var(--tierra);}
+@media (max-width:600px){ .croquis-nota{position:static;margin-top:8px;font-size:14px;} }
+.avisos-club{display:grid;gap:10px;margin-top:16px;}
+@media (min-width:820px){ .avisos-club{grid-template-columns:repeat(3,1fr);align-items:start;} }
+.aviso-club{padding:15px 17px 16px;border-radius:18px;background:color-mix(in srgb,var(--c) 11%,transparent);border:1.5px solid color-mix(in srgb,var(--c) 60%,transparent);}
+.aviso-club b{display:flex;align-items:center;gap:8px;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--c);}
+.aviso-club ul{list-style:none;display:grid;gap:7px;margin-top:9px;}
+.aviso-club li{position:relative;padding-left:18px;font-size:15px;line-height:1.4;}
+.aviso-club li::before{content:"*";position:absolute;left:0;top:-.08em;font-weight:900;font-size:1.35em;color:var(--c);}
+.aviso-club[data-tipo="no"]{--c:var(--fuego);} .aviso-club[data-tipo="si"]{--c:var(--tierra);} .aviso-club[data-tipo="info"]{--c:var(--quinto);}
 
 /* Yo voy: tarjeta para los estados */
 .yovoy{margin-top:22px;display:grid;grid-template-columns:minmax(0,230px) 1fr;gap:22px;align-items:center;}
@@ -502,20 +503,40 @@ footer .envase{display:grid;gap:8px;}
     <div class="envase">
       <p class="antetitulo">Croquis del club</p>
       <h2 id="t-croquis">El club <em>por dentro</em></h2>
-      <p class="bajada">Así va a estar el club el domingo. Tocá un número o un lugar de la lista para ver dónde queda.</p>
+      <p class="bajada">Así va a estar el club el domingo. Tocá un sector para ver dónde queda y qué se puede hacer ahí.</p>
       <div class="croquis-marco">
+        <div class="croquis-mapa">
         <canvas id="croquis-lienzo" role="img" aria-label="Croquis del club de Treinta y Tres Orientales y Constitución: en el centro la pista, con el telón al fondo, los vestidores y las mesas de las patinadoras detrás del telón, la mesa de audio en la esquina, el sector de patinadores a la izquierda con los baños, las tribunas del público a la derecha y adelante, y sobre Constitución la entrada, el buffet con la parrilla y el estacionamiento."></canvas>
-        <div class="croquis-numeros" id="croquis-numeros"></div>
+        <div class="croquis-rotulos" id="croquis-rotulos"></div>
+        </div>
+        <p class="croquis-nota" id="croquis-nota" aria-live="polite" hidden></p>
       </div>
-      <div class="reglas-club">
-        <b>⚠️ Importante</b>
-        <ul>
-          <li><i>7</i><span>Nadie puede patinar detrás del telón.</span></li>
-          <li><i>8</i><span>Nadie puede pasar por detrás de la mesa de audio, por los cables.</span></li>
-          <li><i>9</i><span>La pista no se puede cruzar.</span></li>
-        </ul>
+      <div class="avisos-club">
+        <div class="aviso-club" data-tipo="no">
+          <b>🚫 No se puede</b>
+          <ul>
+            <li>Patinar detrás del telón: nadie, en ningún momento.</li>
+            <li>Pasar por detrás de la mesa de audio: están los cables.</li>
+            <li>Cruzar la pista.</li>
+          </ul>
+        </div>
+        <div class="aviso-club" data-tipo="si">
+          <b>✔ Sí se puede</b>
+          <ul>
+            <li>Las patinadoras se arreglan y apoyan sus cosas en las mesas, detrás del telón.</li>
+            <li>Los patinadores miran el espectáculo desde su sector, a la izquierda de la pista.</li>
+            <li>Comer algo en el buffet y la parrilla, al lado de la entrada.</li>
+          </ul>
+        </div>
+        <div class="aviso-club" data-tipo="info">
+          <b>📌 Para tener en cuenta</b>
+          <ul>
+            <li>Puertas a las 16 h; el show empieza a las 17 h.</li>
+            <li id="croquis-menores">Pagan entrada desde los 11 años (con DNI). Las y los patinadores del show no pagan.</li>
+            <li>Los vestidores están detrás del telón, contra Cochabamba.</li>
+          </ul>
+        </div>
       </div>
-      <ol class="croquis-refs" id="croquis-refs" aria-label="Referencias del croquis"></ol>
       <div class="links" style="margin-top:14px;"><button class="boton" id="croquis-bajar" type="button">⬇️ Descargar el croquis</button></div>
     </div>
   </section>
@@ -612,6 +633,7 @@ if (PREVIA) {
     a.href = `https://wa.me/${encodeURIComponent(wa)}?text=${encodeURIComponent('Hola, tengo una consulta sobre las entradas de El Quinto Elemento.')}`;
     a.hidden = false; const caja = a.closest('[data-wa-caja]'); if (caja) caja.hidden = false;
   }
+  if (c.sitio?.menores && $('#croquis-menores')) $('#croquis-menores').textContent = c.sitio.menores;
   const e = c.eventos?.[0];
   if (!e) return;
   if (PREVIA) {
