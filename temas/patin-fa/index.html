@@ -274,6 +274,37 @@ footer .redes{margin-top:4px;}
   border:1px solid rgba(255,255,255,.12);border-radius:99px;padding:10px 16px;cursor:pointer;}
 @media (max-width:720px){.lugar{grid-template-columns:1fr;}.escuela{grid-template-columns:1fr;}.escuela img{width:96px;}}
 
+/* Croquis del club (Flor, 04/12/2026): su dibujo redibujado en 3D y animado (assets/croquis/croquis.js) */
+.croquis-marco{position:relative;margin-top:22px;border-radius:22px;overflow:hidden;background:#2a2342;border:1px solid rgba(255,255,255,.1);
+  box-shadow:0 24px 60px rgba(0,0,0,.45);}
+.croquis-marco canvas{display:block;width:100%;height:auto;cursor:pointer;}
+.croquis-numeros{position:absolute;inset:0;pointer-events:none;}
+.croquis-num{position:absolute;translate:-50% -50%;pointer-events:auto;display:inline-flex;align-items:center;gap:6px;height:30px;min-width:30px;
+  justify-content:center;padding:0 8px;border-radius:99px;font:800 14px var(--f);color:#1a0f33;background:var(--c,#fff);border:2px solid #fff;
+  box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:pointer;white-space:nowrap;transition:scale .2s;}
+.croquis-num span{display:none;font-weight:600;font-size:13px;}
+.croquis-num[aria-pressed="true"]{scale:1.12;z-index:2;}
+.croquis-num[aria-pressed="true"] span{display:inline;}
+.croquis-num:focus-visible{outline:3px solid #fff;outline-offset:2px;}
+.croquis-num[style*="#ff4a3d"]{color:#fff;}
+@media (max-width:600px){ .croquis-num{height:22px;min-width:22px;padding:0 5px;font-size:11.5px;border-width:1.5px;} .croquis-num span{font-size:11.5px;} }
+.reglas-club{margin-top:14px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--fuego) 12%,transparent);
+  border:1.5px solid color-mix(in srgb,var(--fuego) 55%,transparent);}
+.reglas-club b{display:block;color:#ffb3ab;font-size:15px;}
+.reglas-club ul{list-style:none;display:grid;gap:7px;margin-top:8px;}
+.reglas-club li{display:flex;gap:10px;align-items:flex-start;font-size:15px;}
+.reglas-club li i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--fuego);color:#fff;font-style:normal;font-weight:800;font-size:12.5px;}
+.croquis-refs{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:6px;margin-top:14px;}
+.croquis-refs button{width:100%;height:100%;display:flex;align-items:center;gap:10px;text-align:left;font:600 14.5px var(--f);color:var(--tinta);line-height:1.25;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:8px 10px;cursor:pointer;transition:background .2s,border-color .2s;}
+.croquis-refs i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-style:normal;font-weight:800;font-size:13px;color:#1a0f33;background:var(--c);}
+.croquis-refs .regla i{color:#fff;}
+.croquis-refs small{display:block;font-weight:400;font-size:12.5px;color:var(--gris);}
+.croquis-refs .regla small{color:#ff9b92;}
+.croquis-refs button[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 20%,transparent);border-color:var(--c);}
+.croquis-refs button:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+@media (max-width:600px){ .croquis-refs{grid-template-columns:1fr 1fr;} .croquis-refs button{font-size:13px;gap:8px;padding:7px 8px;} .croquis-refs i{width:24px;height:24px;font-size:12px;} .croquis-refs small{font-size:11.5px;} }
+
 /* Yo voy: tarjeta para los estados */
 .yovoy{margin-top:22px;display:grid;grid-template-columns:minmax(0,230px) 1fr;gap:22px;align-items:center;}
 .yovoy canvas,.yovoy img{width:100%;aspect-ratio:9/16;border-radius:20px;background:var(--noche-2);box-shadow:0 20px 50px rgba(0,0,0,.45);}
@@ -463,6 +494,29 @@ footer .envase{display:grid;gap:8px;}
         <iframe id="mapa" title="Mapa: Treinta y Tres Orientales 1182, Boedo" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
           data-src="https://www.google.com/maps?output=embed&q=Treinta%20y%20Tres%20Orientales%201182%2C%20Boedo%2C%20CABA"></iframe>
       </div>
+    </div>
+  </section>
+
+  <!-- CROQUIS DEL CLUB (Flor, 04/12/2026): su dibujo a mano redibujado en 3D y animado; assets/croquis/croquis.js -->
+  <section class="bloque" id="croquis" aria-labelledby="t-croquis">
+    <div class="envase">
+      <p class="antetitulo">Croquis del club</p>
+      <h2 id="t-croquis">El club <em>por dentro</em></h2>
+      <p class="bajada">Así va a estar el club el domingo. Tocá un número o un lugar de la lista para ver dónde queda.</p>
+      <div class="croquis-marco">
+        <canvas id="croquis-lienzo" role="img" aria-label="Croquis del club de Treinta y Tres Orientales y Constitución: en el centro la pista, con el telón al fondo, los vestidores y las mesas de las patinadoras detrás del telón, la mesa de audio en la esquina, el sector de patinadores a la izquierda con los baños, las tribunas del público a la derecha y adelante, y sobre Constitución la entrada, el buffet con la parrilla y el estacionamiento."></canvas>
+        <div class="croquis-numeros" id="croquis-numeros"></div>
+      </div>
+      <div class="reglas-club">
+        <b>⚠️ Importante</b>
+        <ul>
+          <li><i>7</i><span>Nadie puede patinar detrás del telón.</span></li>
+          <li><i>8</i><span>Nadie puede pasar por detrás de la mesa de audio, por los cables.</span></li>
+          <li><i>9</i><span>La pista no se puede cruzar.</span></li>
+        </ul>
+      </div>
+      <ol class="croquis-refs" id="croquis-refs" aria-label="Referencias del croquis"></ol>
+      <div class="links" style="margin-top:14px;"><button class="boton" id="croquis-bajar" type="button">⬇️ Descargar el croquis</button></div>
     </div>
   </section>
 
@@ -727,5 +781,6 @@ $('#yv-bajar').addEventListener('click', async ev => {
   const a = ev.currentTarget; a.href = URL.createObjectURL(await archivoYV()); a.click();
 });
 </script>
+<script src="assets/croquis/croquis.js" defer></script>
 </body>
 </html>
