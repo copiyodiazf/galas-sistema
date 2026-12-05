@@ -283,14 +283,29 @@ footer .redes{margin-top:4px;}
 .croquis-rotulos{position:absolute;inset:0;pointer-events:none;}
 .croquis-rotulo{position:absolute;translate:-50% -50%;pointer-events:auto;font:800 12px/1 var(--f);letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;
   color:#1a0f33;background:#fff;border:2px solid var(--c);border-radius:99px;padding:6px 11px 5px;cursor:pointer;
-  box-shadow:0 5px 14px rgba(10,5,25,.55);transition:scale .2s,background .2s,color .2s;}
+  box-shadow:0 5px 14px rgba(10,5,25,.55);transition:scale .2s,background .2s,color .2s,opacity .25s;rotate:var(--giro,0deg);}
+.croquis-rotulo.girado{white-space:nowrap;}
+.croquis-marco.sin-nombres .croquis-rotulo:not([aria-pressed="true"]){opacity:0;pointer-events:none;}
+.croquis-ver{position:absolute;top:10px;right:10px;z-index:3;font:700 12px var(--f);color:var(--tinta);background:rgba(18,11,36,.8);
+  border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:6px 12px;cursor:pointer;backdrop-filter:blur(4px);}
+.croquis-ver:focus-visible{outline:2px solid #fff;outline-offset:2px;}
 .croquis-rotulo[data-tipo="no"]{background:var(--fuego);color:#fff;border-color:#fff;}
 .croquis-rotulo[aria-pressed="true"]{scale:1.14;z-index:2;background:var(--c);color:#1a0f33;border-color:#fff;}
 .croquis-rotulo[data-tipo="no"][aria-pressed="true"]{color:#fff;}
 .croquis-rotulo:focus-visible{outline:3px solid #fff;outline-offset:2px;}
 @media (hover:hover){ .croquis-rotulo:hover{scale:1.08;} }
-@media (max-width:600px){ .croquis-rotulo{font-size:8.6px;letter-spacing:.04em;padding:4px 7px 3px;border-width:1.5px;border-radius:9px;
-  white-space:normal;width:max-content;max-width:11em;text-align:center;line-height:1.15;} }
+/* En el celu el mapa es angosto: los nombres van solo en letras (sin recuadro), con un borde oscuro para leerse
+   (José, 05/12: "las letras prácticamente tapan todo"). El elegido sí lleva su recuadro de color. */
+@media (max-width:600px){
+  .croquis-rotulo{font-size:8.6px;letter-spacing:.06em;padding:1px 2px;border:0;border-radius:6px;background:none;box-shadow:none;color:#fff;
+    text-shadow:0 0 2px #120b24,0 0 2px #120b24,0 0 4px #120b24,0 1px 3px rgba(18,11,36,.9);
+    white-space:normal;width:max-content;max-width:10em;text-align:center;line-height:1.1;}
+  .croquis-rotulo.girado{white-space:nowrap;max-width:none;}
+  .croquis-rotulo[data-tipo="no"]{background:none;color:#ffc2bb;}
+  .croquis-rotulo[aria-pressed="true"]{background:var(--c);color:#1a0f33;text-shadow:none;padding:3px 6px;}
+  .croquis-rotulo[data-tipo="no"][aria-pressed="true"]{color:#fff;}
+  .croquis-ver{top:auto;bottom:6px;right:6px;font-size:9.5px;padding:3px 8px;}
+}
 .croquis-nota{position:absolute;left:10px;right:10px;bottom:10px;z-index:3;margin:0;padding:10px 14px;border-radius:14px;font-size:14.5px;line-height:1.35;
   background:rgba(18,11,36,.9);backdrop-filter:blur(6px);border:1.5px solid rgba(207,168,242,.45);box-shadow:0 10px 30px rgba(0,0,0,.45);}
 .croquis-nota b{text-transform:uppercase;letter-spacing:.06em;margin-right:4px;color:var(--quinto);}
@@ -508,6 +523,7 @@ footer .envase{display:grid;gap:8px;}
         <div class="croquis-mapa">
         <canvas id="croquis-lienzo" role="img" aria-label="Croquis del club de Treinta y Tres Orientales y Constitución: en el centro la pista, con el telón al fondo, los vestidores y las mesas de las patinadoras detrás del telón, la mesa de audio en la esquina, el sector de patinadores a la izquierda con los baños, las tribunas del público a la derecha y adelante, y sobre Constitución la entrada, el buffet con la parrilla y el estacionamiento."></canvas>
         <div class="croquis-rotulos" id="croquis-rotulos"></div>
+        <button class="croquis-ver" id="croquis-ver" type="button" aria-pressed="true">Ocultar nombres</button>
         </div>
         <p class="croquis-nota" id="croquis-nota" aria-live="polite" hidden></p>
       </div>

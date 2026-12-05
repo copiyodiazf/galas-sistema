@@ -24,9 +24,9 @@ const ZONAS = [
   { rotulo: 'Telón', c: COL.no, zona: [118, 228, 787, 252, 100], en: [250, 248, 62], tipo: 'no', nota: 'Nadie puede patinar detrás del telón.' },
   { rotulo: 'Audio', c: COL.no, zona: [772, 226, 906, 316, 88], en: [856, 322, 96], tipo: 'no', nota: 'Nadie puede pasar por detrás de la mesa de audio: están los cables.' },
   { rotulo: 'Pista', c: COL.no, zona: [262, 248, 787, 960, 10], en: [524, 900, 8], tipo: 'no', nota: 'La pista no se puede cruzar.' },
-  { rotulo: 'Sector patinadores', c: COL.pat, zona: [96, 262, 258, 960, 66], en: [196, 430, 50], tipo: 'si', nota: 'Desde acá los patinadores miran el espectáculo.' },
-  { rotulo: 'Baños', c: COL.agua, zona: [98, 600, 169, 810, 66], en: [133, 705, 70], tipo: 'info', nota: 'Los baños, a la izquierda de la pista.' },
-  { rotulo: 'Público', c: COL.agua, zona: [787, 318, 870, 1086, 58], en: [829, 640, 46], tipo: 'info', nota: 'Tribuna del público.' },
+  { rotulo: 'Sector patinadores', c: COL.pat, zona: [96, 262, 258, 960, 66], en: [214, 560, 44], giro: [[214, 900], [214, 300]], tipo: 'si', nota: 'Desde acá los patinadores miran el espectáculo.' },
+  { rotulo: 'Baños', c: COL.agua, zona: [98, 600, 169, 810, 66], en: [133, 705, 70], giro: [[133, 800], [133, 610]], tipo: 'info', nota: 'Los baños, a la izquierda de la pista.' },
+  { rotulo: 'Público', c: COL.agua, zona: [787, 318, 870, 1086, 58], en: [829, 640, 46], giro: [[829, 340], [829, 1060]], tipo: 'info', nota: 'Tribuna del público.' },
   { rotulo: 'Público', c: COL.agua, zona: [197, 962, 791, 1086, 58], en: [494, 1028, 46], tipo: 'info', nota: 'Tribuna del público.' },
   { rotulo: 'Entrada', c: COL.tierra, zona: [70, 1092, 344, 1250, 80], en: [226, 1172, 24], tipo: 'info', nota: 'La entrada al club. Puertas 16 h.' },
   { rotulo: 'Buffet y parrilla', c: COL.aire, zona: [344, 1092, 644, 1250, 66], en: [494, 1186, 66], tipo: 'info', nota: 'Buffet y parrilla.' },
@@ -729,6 +729,8 @@ ZONAS.forEach(r => {
   const [a, b] = P(...r.en), bot = document.createElement('button');
   bot.type = 'button'; bot.className = 'croquis-rotulo'; bot.dataset.tipo = r.tipo; bot._zona = r;
   bot.style.left = `${a / SW * 100}%`; bot.style.top = `${b / SH * 100}%`; bot.style.setProperty('--c', r.c);
+  // Los sectores largos y angostos llevan el nombre a lo largo (como las calles): así no tapan la pista
+  if (r.giro) { const [p, q] = r.giro.map(([x, y]) => P(x, y, r.en[2])); bot.style.setProperty('--giro', `${Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI}deg`); bot.classList.add('girado'); }
   bot.setAttribute('aria-pressed', 'false'); bot.setAttribute('aria-label', `${r.rotulo}: ${r.nota}`);
   bot.textContent = r.rotulo;
   bot.addEventListener('click', () => elegir(r));
@@ -737,6 +739,13 @@ ZONAS.forEach(r => {
     bot.addEventListener('pointerleave', () => { mouse = null; if (!andando) dibujar(); });
   }
   capaRotulos.append(bot); rotulos.push(bot);
+});
+// Botón para esconder los nombres y ver el dibujo limpio (tocar un sector igual lo nombra en el cartel)
+const verNombres = raiz.querySelector('#croquis-ver');
+verNombres?.addEventListener('click', () => {
+  const ver = verNombres.getAttribute('aria-pressed') !== 'true';
+  verNombres.setAttribute('aria-pressed', String(ver)); marco.classList.toggle('sin-nombres', !ver);
+  verNombres.textContent = ver ? 'Ocultar nombres' : 'Mostrar nombres';
 });
 // Tocar el dibujo también elige: el sector más chico que tenga ese punto (o nada, para soltarlo)
 lienzo.addEventListener('click', ev => {
@@ -802,11 +811,13 @@ bajar?.addEventListener('click', async () => {
     for (const r of ZONAS) {
       const [a, b] = P(...r.en), cx = a * W / SW, cy = cab + b * W / SW, txt = r.rotulo.toUpperCase();
       if ('letterSpacing' in x) x.letterSpacing = '1.5px';
+      x.save(); x.translate(cx, cy); if (r.giro) { const [p, q] = r.giro.map(([gx, gy]) => P(gx, gy, r.en[2])); x.rotate(Math.atan2(q[1] - p[1], q[0] - p[0])); } x.translate(-cx, -cy);
       const tw = x.measureText(txt).width + 30, th = 40;
       x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.roundRect(cx - tw / 2 + 2, cy - th / 2 + 4, tw, th, 20); x.fill();
       x.fillStyle = r.tipo === 'no' ? '#ff4a3d' : '#ffffff'; x.beginPath(); x.roundRect(cx - tw / 2, cy - th / 2, tw, th, 20); x.fill();
       x.lineWidth = 3; x.strokeStyle = r.tipo === 'no' ? '#ffffff' : r.c; x.stroke();
       x.fillStyle = r.tipo === 'no' ? '#ffffff' : '#1a0f33'; x.textAlign = 'center'; x.fillText(txt, cx, cy + 1);
+      x.restore();
     }
     if ('letterSpacing' in x) x.letterSpacing = '0px';
     x.textAlign = 'left'; x.textBaseline = 'alphabetic';
@@ -822,9 +833,9 @@ bajar?.addEventListener('click', async () => {
       y += h + 24;
     }
     x.fillStyle = '#bcb1d6'; x.font = '400 24px Poppins, sans-serif'; x.fillText('Domingo 13 de diciembre · Puertas 16 h · Show 17 h', 60, alto - 36);
-    const blob = await new Promise(ok => im.toBlob(ok, 'image/png'));
+    const blob = await new Promise(ok => im.toBlob(ok, 'image/jpeg', .9));   // JPG: pesa la cuarta parte que el PNG
     const url = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = url; a.download = 'croquis-el-quinto-elemento.png'; document.body.append(a); a.click(); a.remove();
+    a.href = url; a.download = 'croquis-el-quinto-elemento.jpg'; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   } finally { bajar.disabled = false; }
 });
