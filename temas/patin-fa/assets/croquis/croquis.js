@@ -2,7 +2,7 @@
 // en 3D en un canvas: el club de 33 Orientales y Constitución visto desde Constitución, con la pista (y el logo de la
 // escuela), el telón, las tribunas con sus butacas, los vestidores, las mesas, los baños, la entrada, el buffet y el
 // estacionamiento. Encima, en movimiento: el público (la ola, palitos de luz, flashes), las patinadoras en su sector,
-// patinadoras en la pista (tutú, reflejo en el piso, brillitos y cañones de luz que las siguen), la gente que entra y
+// patinadoras en la pista (malla, reflejo en el piso, brillitos y cañones de luz que las siguen), la gente que entra y
 // el humo de la parrilla. Cada sector lleva su nombre en letras (José, 05/12: sin números); tocarlo lo resalta y dice
 // qué se puede y qué no. Unidades del mundo: las del plano limpio de 1000 × 1340 (x a la derecha; y=0 es Cochabamba
 // y crece hacia Constitución; z para arriba). Corre solo mientras se ve; con "reducir movimiento", queda quieto.
@@ -443,10 +443,8 @@ function figurita(p, pose) {   // pose: 0 sentado, 1 brazos arriba, 2 con el cel
   const tg = x.createLinearGradient(0, -15.5, 0, 0); tg.addColorStop(0, clara); tg.addColorStop(1, oscura);
   x.fillStyle = tg; x.beginPath(); x.moveTo(-6.8, -10.5); x.quadraticCurveTo(-6.6, -15.4, -2.4, -15.6); x.lineTo(2.4, -15.6); x.quadraticCurveTo(6.6, -15.4, 6.8, -10.5); x.lineTo(5.8, 0); x.lineTo(-5.8, 0); x.closePath(); x.fill();
   x.strokeStyle = 'rgba(20,10,40,.35)'; x.lineWidth = .45; x.stroke();
-  if (p.tipo) {   // patinadora: tutú y brillitos en el traje
-    x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.ellipse(0, -3.2, 8.6, 2.8, 0, 0, TAU); x.fill();
-    x.fillStyle = clara; x.beginPath(); x.ellipse(0, -3.6, 7.8, 2.2, 0, 0, TAU); x.fill();
-    x.fillStyle = '#ffffff'; for (const [a, b] of [[-2.5, -11], [2, -8.5], [-.5, -13.5], [3.2, -12]]) { x.beginPath(); x.arc(a, b, .55, 0, TAU); x.fill(); }
+  if (p.tipo) {   // patinadora: malla con brillitos (sin tutú: José, 05/12)
+    x.fillStyle = '#ffffff'; for (const [a, b] of [[-2.5, -11], [2, -8.5], [-.5, -13.5], [3.2, -12], [-3, -5], [1.5, -3.5]]) { x.beginPath(); x.arc(a, b, .55, 0, TAU); x.fill(); }
   } else if (!p.espaldas) {   // un detalle de la ropa: cuello o estampa
     x.fillStyle = 'rgba(255,255,255,.35)'; x.beginPath(); x.ellipse(0, -14.6, 2.6, 1, 0, 0, TAU); x.fill();
   }
@@ -497,7 +495,7 @@ function brillo(color) {
 const BRILLOS = Object.fromEntries(['#ffffff', '#ffe2a0', '#ff4a3d', '#ffc53d', '#4cd98a', '#5b9cff', '#cfa8f2', '#ff8fc7'].map(c => [c, brillo(c)]));
 const estampar = (c, color, a, b, s) => c.drawImage(BRILLOS[color] || BRILLOS['#ffffff'], a - s / 2, b - s / 2, s, s);
 
-// ───── Patinadoras en la pista: de costado, con tutú y patines; se deslizan, hacen el arabesque o giran ─────
+// ───── Patinadoras en la pista: de costado, con malla (sin tutú) y patines; se deslizan, hacen el arabesque o giran ─────
 const PATINAN = [
   { col: '#ff4a3d', camino: t => [CENTRO[0] + 210 * Math.cos(t * .4), CENTRO[1] + 300 * Math.sin(t * .4)] },
   { col: '#5b9cff', camino: t => [CENTRO[0] + 210 * Math.cos(t * .4 + Math.PI), CENTRO[1] + 300 * Math.sin(t * .4 + Math.PI)] },
@@ -528,10 +526,9 @@ function figuraPatinadora(c, col, t, fase, gira) {
   piePat(libre[0] - 1, libre[1] + 6.4, -arab * .9);
   c.lineWidth = 3.8; c.beginPath(); c.moveTo(cadera[0] + 1, cadera[1]); c.quadraticCurveTo(1.8, -18, 1, -7); c.stroke();
   piePat(.4, 0, 0);
-  // Tutú: capas con luz y brillitos
-  c.save(); c.translate(0, -31); c.rotate(-.08 - arab * .18);
-  for (const [ry, a, cc] of [[3.6, 12.5, mezcla(col, -.18)], [3, 11.5, col], [2.2, 10, mezcla(col, .35)]]) { c.fillStyle = cc; c.beginPath(); c.ellipse(0, 0, a, ry, 0, 0, TAU); c.fill(); }
-  c.fillStyle = '#fff'; for (const s of [-7, -2, 4, 8]) { c.beginPath(); c.arc(s, -.6, .5, 0, TAU); c.fill(); }
+  // La malla a la altura de la cadera (sin tutú: José, 05/12)
+  c.save(); c.translate(0, -31); c.rotate(arab * .2);
+  c.fillStyle = mezcla(col, -.12); c.beginPath(); c.moveTo(-4, -2); c.lineTo(4, -2); c.quadraticCurveTo(4.4, 2.2, 1.6, 3.4); c.lineTo(-1.6, 3.4); c.quadraticCurveTo(-4.4, 2.2, -4, -2); c.closePath(); c.fill();
   c.restore();
   // Cuerpo (malla) inclinado hacia adelante en el arabesque
   c.save(); c.translate(0, -32); c.rotate(arab * .42);
